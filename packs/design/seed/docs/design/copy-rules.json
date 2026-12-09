@@ -1,0 +1,11 @@
+{
+  "banned": [
+    {"pattern": "\\bclick here\\b", "reason": "name the destination or action instead"},
+    {"pattern": "\\boops\\b|\\buh[- ]oh\\b", "reason": "say what happened and what to do next"},
+    {"pattern": "\\bsimply\\b|\\bjust\\b", "reason": "minimizes effort the person may find hard"},
+    {"pattern": "\\bsubmit\\b", "reason": "name the outcome (Save changes, Send invite)"},
+    {"pattern": "!{2,}", "reason": "no stacked exclamation marks"},
+    {"pattern": "\\berror occurred\\b|\\bsomething went wrong\\b", "reason": "be specific and give a next step"},
+    {"pattern": "\\blorem ipsum\\b", "reason": "use real copy on boards"}
+  ]
+}

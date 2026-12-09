@@ -1,0 +1,8 @@
+{
+  "description": "Sleeps make end-to-end tests slow and flaky. Wait for an observable state instead (a visible locator, a response, a stable box).",
+  "metric": "pattern",
+  "pattern": "\\.waitForTimeout\\(",
+  "paths": ["**/*.ts", "**/*.tsx", "**/*.js"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

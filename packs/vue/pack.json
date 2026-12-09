@@ -1,0 +1,8 @@
+{
+  "name": "vue",
+  "version": "1.0.0",
+  "summary": "Vue 3 with script setup and TypeScript: typed props and emits, computed over watchers, stores with one writer, reactivity that survives destructuring, and user-like tests.",
+  "requires": ["typescript"],
+  "detect": {"files": ["*.vue", "nuxt.config.ts", "nuxt.config.js"], "dependencies": ["vue", "nuxt"]},
+  "targets": "Vue 3.3 and later (defineModel needs 3.4+), Pinia 2+, Nuxt 3+ where present. Check installed versions before using newer macros."
+}

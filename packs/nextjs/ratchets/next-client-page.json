@@ -1,0 +1,8 @@
+{
+  "description": "A 'use client' page or layout ships its whole subtree to the browser. Keep pages and layouts as Server Components and put 'use client' at the leaves.",
+  "metric": "pattern",
+  "pattern": "\\A\\s*(?:/\\*[\\s\\S]*?\\*/\\s*|//[^\\n]*\\n\\s*)*['\"]use client['\"]",
+  "paths": ["**/app/**/page.tsx", "**/app/**/page.jsx", "**/app/**/layout.tsx", "**/app/**/layout.jsx"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

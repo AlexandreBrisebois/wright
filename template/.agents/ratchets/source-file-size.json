@@ -1,0 +1,8 @@
+{
+  "description": "Large source files are swarm choke points: divert new behavior into a focused collaborator instead of growing them.",
+  "metric": "loc",
+  "over": 500,
+  "paths": ["**"],
+  "exclude": ["**/*.md", "**/*.json", "**/*.lock", "**/generated/**", "**/vendor/**", "**/migrations/**", "**/*.svg", "**/test_*.py", "**/*_test.*", "**/*.test.*", "**/*.spec.*", "**/tests/**", "**/__tests__/**", "**/*Tests.cs"],
+  "baseline": null
+}

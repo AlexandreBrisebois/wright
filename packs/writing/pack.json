@@ -1,0 +1,18 @@
+{
+  "name": "writing",
+  "version": "1.0.0",
+  "summary": "Writing about the project - READMEs, docs, ADRs, release notes, announcements, posts - with one canonical draft, reviews tied to a revision, claims checked against their sources, and a premortem before publishing.",
+  "requires": [],
+  "detect": {
+    "files": [
+      "docs/adr/*",
+      "docs/decisions/*",
+      "CHANGELOG.md",
+      "content/posts/*",
+      "posts/*",
+      "*.draft.md"
+    ],
+    "dependencies": []
+  },
+  "targets": "Any project. Adapted from the Mark My Words editorial framework."
+}

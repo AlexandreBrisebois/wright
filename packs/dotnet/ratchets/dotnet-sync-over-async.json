@@ -1,0 +1,8 @@
+{
+  "description": "Blocking on async code (.Result, .Wait(), GetAwaiter().GetResult()) causes deadlocks and thread-pool starvation. Await it.",
+  "metric": "pattern",
+  "pattern": "\\.Result\\b(?!\\s*[=(])|\\.Wait\\(\\s*\\)|GetAwaiter\\(\\)\\.GetResult\\(\\)",
+  "paths": ["**/*.cs"],
+  "exclude": ["**/bin/**", "**/obj/**"],
+  "baseline": null
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Reading the clock directly makes behavior untestable and timezone-fragile. Inject TimeProvider (or the project's clock).",
+  "metric": "pattern",
+  "pattern": "\\bDateTime(?:Offset)?\\.(?:Now|UtcNow|Today)\\b",
+  "paths": ["**/*.cs"],
+  "exclude": ["**/bin/**", "**/obj/**", "**/*Tests.cs", "**/*Test.cs"],
+  "baseline": null
+}

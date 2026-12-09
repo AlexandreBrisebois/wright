@@ -1,0 +1,19 @@
+{
+  "name": "design",
+  "version": "1.0.0",
+  "summary": "Design for non-designers: north star, tokens with computed contrast, SVG boards, copy rules, and a usability review from the user's real conditions.",
+  "requires": [],
+  "detect": {
+    "files": [
+      "*.tsx",
+      "*.jsx",
+      "*.vue",
+      "*.svelte",
+      "*.html",
+      "*.css",
+      "*.scss"
+    ],
+    "dependencies": []
+  },
+  "targets": "Any UI stack. WCAG 2.2 AA by default, optional high-contrast AAA mode."
+}

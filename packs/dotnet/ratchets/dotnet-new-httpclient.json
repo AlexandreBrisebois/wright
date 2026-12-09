@@ -1,0 +1,8 @@
+{
+  "description": "new HttpClient() per use exhausts sockets and ignores DNS changes. Use IHttpClientFactory (named or typed clients).",
+  "metric": "pattern",
+  "pattern": "new\\s+HttpClient\\s*\\(",
+  "paths": ["**/*.cs"],
+  "exclude": ["**/bin/**", "**/obj/**", "**/*Tests.cs"],
+  "baseline": null
+}

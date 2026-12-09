@@ -1,0 +1,8 @@
+{
+  "description": "except ...: pass hides failures forever. Handle the error, log it with context, or let it propagate.",
+  "metric": "pattern",
+  "pattern": "^\\s*except\\b[^\\n]*:\\s*\\n\\s*pass\\b",
+  "paths": ["**/*.py"],
+  "exclude": ["**/.venv/**", "scripts/harness/**", "scripts/design/**", ".agents/**"],
+  "baseline": null
+}

@@ -1,0 +1,17 @@
+name: design
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Design tokens (computed contrast), boards and copy rules
+        run: python3 scripts/design/check_design.py

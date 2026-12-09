@@ -1,0 +1,1 @@
+{"tools": [{"paths": ["**/*.ts", "**/*.tsx"], "run": "python3 scripts/harness/tool.py stryker run --incremental --mutate {paths_csv}"}]}

@@ -1,0 +1,10 @@
+{
+  "kind": "shared",
+  "title": "Application baseline",
+  "summary": "Checks every source change needs (lint, type check, unit tests). Features add their own slice checks.",
+  "paths": ["{{SOURCE_GLOB}}"],
+  "checks": {
+    "lint": {"run": "{{LINT_COMMAND}}"},
+    "unit": {"run": "{{UNIT_TEST_COMMAND}} {paths}"}
+  }
+}

@@ -1,0 +1,24 @@
+name: harness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Harness self-check
+        run: python3 scripts/harness/check.py
+      - name: Ratchets (debt may shrink, never grow)
+        run: python3 scripts/harness/ratchet.py
+      - name: No temporary debug probes
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/harness/check.py --diff --base "origin/${GITHUB_BASE_REF}"

@@ -1,0 +1,8 @@
+{
+  "description": "dangerouslySetInnerHTML is an injection risk. Render elements, or pass sanitized HTML from the project's sanitizer, and review each one.",
+  "metric": "pattern",
+  "pattern": "dangerouslySetInnerHTML",
+  "paths": ["**/*.tsx", "**/*.jsx"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

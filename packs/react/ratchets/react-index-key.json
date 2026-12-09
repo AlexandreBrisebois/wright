@@ -1,0 +1,8 @@
+{
+  "description": "Array-index keys break state and focus when a list reorders, filters or inserts. Key by the item's identity.",
+  "metric": "pattern",
+  "pattern": "key=\\{\\s*(?:i|idx|index|`[^`]*\\$\\{\\s*(?:i|idx|index)\\s*\\}[^`]*`)\\s*\\}",
+  "paths": ["**/*.tsx", "**/*.jsx"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

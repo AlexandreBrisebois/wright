@@ -1,0 +1,8 @@
+{
+  "description": "Catch-all test files make parallel slices collide at end of file: add a focused <feature>.<aspect> test file instead.",
+  "metric": "loc",
+  "over": 1500,
+  "paths": ["**/test_*.py", "**/*_test.*", "**/*.test.*", "**/*.spec.*", "**/tests/**", "**/__tests__/**", "**/*Tests.cs"],
+  "exclude": ["**/fixtures/**", "**/snapshots/**"],
+  "baseline": null
+}

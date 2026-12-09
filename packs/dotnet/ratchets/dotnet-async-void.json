@@ -1,0 +1,8 @@
+{
+  "description": "async void can't be awaited and its exceptions crash the process. Return Task (event handlers are the only exception).",
+  "metric": "pattern",
+  "pattern": "\\basync\\s+void\\b",
+  "paths": ["**/*.cs"],
+  "exclude": ["**/bin/**", "**/obj/**"],
+  "baseline": null
+}

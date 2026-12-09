@@ -1,0 +1,8 @@
+{
+  "description": "Index keys break component state and transitions when a list changes. Key by the item's identity.",
+  "metric": "pattern",
+  "pattern": ":key=\"\\s*(?:i|idx|index)\\s*\"",
+  "paths": ["**/*.vue"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

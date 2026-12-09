@@ -1,0 +1,8 @@
+{
+  "description": "Use semantic color tokens from docs/design/tokens.json, not raw hex values, so every agent's UI stays consistent and contrast stays measured.",
+  "metric": "pattern",
+  "pattern": "#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?\\b",
+  "paths": ["**/*.css", "**/*.scss", "**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "**/*.html"],
+  "exclude": ["docs/**", "**/tokens.*", "**/theme.*", "**/globals.css", "**/vendor/**", "**/generated/**", "**/node_modules/**"],
+  "baseline": null
+}

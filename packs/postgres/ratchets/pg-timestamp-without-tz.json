@@ -1,0 +1,8 @@
+{
+  "description": "timestamp without time zone stores wall-clock time with no zone, which silently shifts. Use timestamptz for instants.",
+  "metric": "pattern",
+  "pattern": "(?i)\\btimestamp\\b(?!\\s+with\\s+time\\s+zone)(?:\\s+without\\s+time\\s+zone)?",
+  "paths": ["**/*.sql"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

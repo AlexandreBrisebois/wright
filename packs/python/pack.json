@@ -1,0 +1,8 @@
+{
+  "name": "python",
+  "version": "1.0.0",
+  "summary": "Typed, checked Python: ruff and a strict type checker, parse-once boundaries with dataclasses or pydantic, explicit errors, safe asyncio, injected time, and pytest tests that can fail.",
+  "requires": [],
+  "detect": {"files": ["pyproject.toml", "requirements.txt", "requirements-*.txt", "setup.py", "setup.cfg", "uv.lock", "poetry.lock"], "dependencies": []},
+  "targets": "Python 3.10 and later (match, | unions, ParamSpec). Read requires-python before using newer syntax (3.11 TaskGroup, 3.12 type statements)."
+}

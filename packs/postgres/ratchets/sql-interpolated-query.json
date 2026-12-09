@@ -1,0 +1,8 @@
+{
+  "description": "SQL built by string interpolation is an injection risk and defeats plan caching. Bind parameters.",
+  "metric": "pattern",
+  "pattern": "(?i)(?:f[\"']|\\$\"|\\$@\"|`)\\s*(?:select|insert|update|delete)\\b[^\"'`\\n]*(?:\\{[^}]+\\}|\\$\\{[^}]+\\})",
+  "paths": ["**/*.py", "**/*.cs", "**/*.ts", "**/*.js"],
+  "exclude": ["**/node_modules/**", "**/.venv/**", "**/bin/**", "**/obj/**"],
+  "baseline": null
+}

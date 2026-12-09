@@ -1,0 +1,54 @@
+{
+  "kind": "shared",
+  "title": "Agent harness",
+  "summary": "Protocol, skills, guards and the scripts that keep the harness and the code shape honest.",
+  "paths": [
+    "AGENTS.md",
+    "**/AGENTS.md",
+    "**/CLAUDE.md",
+    "GEMINI.md",
+    ".agents/**",
+    ".claude/**",
+    ".kiro/**",
+    ".github/copilot-instructions.md",
+    "scripts/harness/**",
+    ".github/workflows/harness.yml",
+    "**/*.md"
+  ],
+  "checks": {
+    "harness": {
+      "run": "python3 scripts/harness/check.py",
+      "timeout": 120
+    },
+    "feature-map": {
+      "run": "python3 scripts/harness/feature_map.py --check",
+      "timeout": 120
+    },
+    "ratchets": {
+      "run": "python3 scripts/harness/ratchet.py",
+      "timeout": 300
+    },
+    "debug-probes": {
+      "run": "python3 scripts/harness/check.py --only debug --diff",
+      "timeout": 120
+    },
+    "crap-gate": {
+      "run": "python3 scripts/harness/crap.py --gate {paths}",
+      "timeout": 300
+    },
+    "mutation": {
+      "run": "python3 scripts/harness/mutate.py {paths}",
+      "timeout": 3600
+    }
+  },
+  "run": [
+    "harness"
+  ],
+  "always": [
+    "feature-map",
+    "ratchets",
+    "debug-probes",
+    "crap-gate",
+    "mutation"
+  ]
+}

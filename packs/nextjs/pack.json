@@ -1,0 +1,8 @@
+{
+  "name": "nextjs",
+  "version": "1.0.0",
+  "summary": "Next.js App Router: server/client boundaries at the leaves, Server Actions treated as public endpoints, version-checked caching, and QA references for hydration, E2E stability and network mocking.",
+  "requires": ["react"],
+  "detect": {"files": ["next.config.js", "next.config.mjs", "next.config.ts"], "dependencies": ["next"]},
+  "targets": "Next.js App Router, 14 and later. Caching and data APIs change between majors: read the installed version's own docs before relying on any default."
+}

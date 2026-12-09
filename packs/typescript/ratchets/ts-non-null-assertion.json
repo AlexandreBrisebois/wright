@@ -1,0 +1,8 @@
+{
+  "description": "Non-null assertions (x!) tell the compiler a value exists without checking. Narrow it, or make the type say it can't be absent.",
+  "metric": "pattern",
+  "pattern": "[\\w\\)\\]]!(?=[.\\[\\);,])",
+  "paths": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["**/node_modules/**", "**/*.d.ts", "**/generated/**"],
+  "baseline": null
+}

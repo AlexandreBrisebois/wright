@@ -1,0 +1,8 @@
+{
+  "name": "postgres",
+  "version": "1.0.0",
+  "summary": "PostgreSQL schema and data changes that don't lock or lose data: expand/migrate/contract, lock-aware migrations, constraints in the database, safe concurrency, bound parameters, and tests against a real Postgres.",
+  "requires": [],
+  "detect": {"files": ["*.sql", "**/migrations/**", "docker-compose*.yml", "compose*.yml"], "dependencies": ["pg", "postgres", "psycopg", "psycopg2", "psycopg2-binary", "asyncpg", "Npgsql", "Npgsql.EntityFrameworkCore.PostgreSQL", "drizzle-orm", "prisma"]},
+  "targets": "PostgreSQL 13 and later. Lock levels and fast-path DDL differ by major: check the server version (compose image, managed service) before relying on one."
+}

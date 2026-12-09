@@ -1,0 +1,1 @@
+<template><div v-html="html" /></template>

@@ -1,0 +1,19 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Template passes its own harness check
+        run: python3 template/scripts/harness/check.py --template
+      - name: Install and enforcement tests
+        run: python3 -m unittest discover -s tests -v

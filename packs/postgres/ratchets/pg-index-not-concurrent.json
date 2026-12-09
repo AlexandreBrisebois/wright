@@ -1,0 +1,8 @@
+{
+  "description": "CREATE INDEX without CONCURRENTLY blocks writes to the table while it builds. In migrations on existing tables, use CREATE INDEX CONCURRENTLY outside a transaction.",
+  "metric": "pattern",
+  "pattern": "(?i)\\bcreate\\s+(?:unique\\s+)?index\\s+(?!concurrently\\b)",
+  "paths": ["**/migrations/**/*.sql", "**/migrations/*.sql", "**/migrate/**/*.sql"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

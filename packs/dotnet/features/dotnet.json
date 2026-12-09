@@ -1,0 +1,13 @@
+{
+  "kind": "shared",
+  "title": ".NET baseline",
+  "summary": "Build with warnings as errors and run the tests for every C# change. Point the commands at your solution file if the repo has several.",
+  "paths": ["**/*.cs", "**/*.csproj", "**/Directory.Build.props", "**/Directory.Packages.props"],
+  "exclude": ["**/bin/**", "**/obj/**", "**/Generated/**"],
+  "checks": {
+    "dotnet-build": {"run": "python3 scripts/harness/tool.py dotnet build -warnaserror", "timeout": 1800},
+    "dotnet-test": {"run": "python3 scripts/harness/tool.py dotnet test --no-build", "timeout": 3600},
+    "dotnet-format": {"run": "python3 scripts/harness/tool.py dotnet format --verify-no-changes", "timeout": 900}
+  },
+  "run": ["dotnet-build", "dotnet-test", "dotnet-format"]
+}

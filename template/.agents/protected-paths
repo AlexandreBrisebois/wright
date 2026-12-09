@@ -1,0 +1,15 @@
+# Paths agents must not edit silently. First match wins.
+# <ask|deny>  <glob from repo root>   <reason shown to the user>
+#
+# ask  = the host asks the user before the edit (use for authority files).
+# deny = never hand-edit (use for generated output; name the regenerate command).
+# Enforced by .agents/hooks/guard.py (Claude Code). Other hosts read this list.
+
+ask   .agents/hooks/**          the guard itself; changing it weakens enforcement
+ask   .agents/protected-paths   the guard's rules; changing it weakens enforcement
+ask   .claude/settings.json     host permissions and hooks
+ask   .agents/ratchets/**       ratchet baselines; only ratchet.py --tighten lowers them
+
+# Examples; adapt and uncomment:
+# ask   specs/**                approved specifications change only when the user asks
+# deny  src/generated/**        generated client; edit the contract and run `make gen`

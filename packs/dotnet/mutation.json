@@ -1,0 +1,1 @@
+{"tools": [{"paths": ["**/*.cs"], "run": "python3 scripts/harness/tool.py dotnet stryker --since:HEAD"}]}

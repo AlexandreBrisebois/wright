@@ -1,0 +1,8 @@
+{
+  "name": "dotnet",
+  "version": "1.0.0",
+  "summary": "C# and ASP.NET Core: analyzers as errors, vertical services with per-domain DI modules, cancellation and lifetimes done right, injected time, and tests that reuse the real composition.",
+  "requires": [],
+  "detect": {"files": ["*.csproj", "*.sln", "*.slnx", "global.json", "Directory.Build.props"], "dependencies": []},
+  "targets": ".NET 8 and later (TimeProvider, keyed services). Read global.json and the target framework before using newer APIs."
+}

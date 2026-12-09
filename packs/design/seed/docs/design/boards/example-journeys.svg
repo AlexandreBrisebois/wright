@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="260" viewBox="0 0 860 260" font-family="Inter, system-ui, sans-serif">
+  <!-- Example journeys board: boxes are screens/states (ids match example-suite.svg), arrows are actions.
+       Every state has an exit; failure leads to recovery, never a dead end. -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606A"/>
+    </marker>
+  </defs>
+  <rect width="860" height="260" fill="#FAFAF7"/>
+  <text x="24" y="32" font-size="20" font-weight="700" fill="#1F2328">Saved list: journeys</text>
+
+  <g id="j-entry"><rect x="24" y="96" width="150" height="56" rx="12" fill="#FFFFFF" stroke="#848D97"/>
+    <text x="99" y="129" font-size="14" fill="#1F2328" text-anchor="middle">Open Saved</text></g>
+  <g id="j-default"><rect x="260" y="40" width="170" height="56" rx="12" fill="#FFFFFF" stroke="#848D97"/>
+    <text x="345" y="73" font-size="14" fill="#1F2328" text-anchor="middle">saved-default</text></g>
+  <g id="j-empty"><rect x="260" y="112" width="170" height="56" rx="12" fill="#FFFFFF" stroke="#848D97"/>
+    <text x="345" y="145" font-size="14" fill="#1F2328" text-anchor="middle">saved-empty</text></g>
+  <g id="j-error"><rect x="260" y="184" width="170" height="56" rx="12" fill="#FFFFFF" stroke="#B42318"/>
+    <text x="345" y="217" font-size="14" fill="#B42318" text-anchor="middle">saved-error</text></g>
+  <g id="j-exit"><rect x="560" y="96" width="170" height="56" rx="12" fill="#FFFFFF" stroke="#848D97"/>
+    <text x="645" y="129" font-size="14" fill="#1F2328" text-anchor="middle">Recipe / Search</text></g>
+
+  <g stroke="#57606A" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M174,116 L258,72"/><path d="M174,124 L258,140"/><path d="M174,132 L258,208"/>
+    <path d="M430,68 L558,116"/><path d="M430,140 L558,128"/>
+    <path d="M260,222 C180,232 110,200 100,156"/>
+  </g>
+  <text x="478" y="74" font-size="12" fill="#57606A">Open recipe</text>
+  <text x="440" y="150" font-size="12" fill="#57606A">Find a recipe</text>
+  <text x="128" y="236" font-size="12" fill="#57606A">Try again (reloads)</text>
+</svg>

@@ -1,0 +1,9 @@
+{
+  "kind": "shared",
+  "title": "Design system",
+  "summary": "North star, tokens with computed contrast, copy rules and design boards.",
+  "paths": ["docs/design/**", "scripts/design/**"],
+  "checks": {
+    "design": {"run": "python3 scripts/design/check_design.py", "timeout": 120}
+  }
+}

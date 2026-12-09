@@ -1,0 +1,15 @@
+{
+  "description": "Mutation testing on changed files (scripts/harness/mutate.py). Python works out of the box; other languages need a tool in 'tools'. Copy one from 'examples' and adjust it.",
+  "python": {"test": "python3 -m pytest -x -q {tests}", "max_mutants": 40, "timeout_factor": 4},
+  "tools": [],
+  "exclude": [],
+  "fail_on_survivors": true,
+  "examples": [
+    {"paths": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.vue"], "run": "npx stryker run --incremental --mutate {paths}"},
+    {"paths": ["**/*.cs"], "run": "dotnet stryker --since:main --break-at 100"},
+    {"paths": ["**/*.py"], "run": "mutmut run --paths-to-mutate {paths}"},
+    {"paths": ["**/*.java", "**/*.kt"], "run": "./gradlew pitest -PtargetClasses={paths}"},
+    {"paths": ["**/*.rs"], "run": "cargo mutants --in-diff <(git diff HEAD)"},
+    {"paths": ["**/*.go"], "run": "gremlins unleash --diff HEAD"}
+  ]
+}

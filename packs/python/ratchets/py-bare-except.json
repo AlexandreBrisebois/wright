@@ -1,0 +1,8 @@
+{
+  "description": "A bare except catches everything, including KeyboardInterrupt and bugs. Catch the specific exceptions you expect.",
+  "metric": "pattern",
+  "pattern": "^\\s*except\\s*:",
+  "paths": ["**/*.py"],
+  "exclude": ["**/.venv/**", "scripts/harness/**", "scripts/design/**", ".agents/**"],
+  "baseline": null
+}

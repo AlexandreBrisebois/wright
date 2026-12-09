@@ -1,0 +1,8 @@
+{
+  "description": "v-html is an injection risk. Render text or components, or bind sanitized HTML from the project's sanitizer.",
+  "metric": "pattern",
+  "pattern": "\\bv-html=",
+  "paths": ["**/*.vue"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

@@ -1,0 +1,8 @@
+{
+  "description": "New components use script setup. Existing Options API components are frozen; convert one when you change it substantially.",
+  "metric": "pattern",
+  "pattern": "^\\s*data\\s*\\(\\s*\\)\\s*\\{",
+  "paths": ["**/*.vue"],
+  "exclude": ["**/node_modules/**"],
+  "baseline": null
+}

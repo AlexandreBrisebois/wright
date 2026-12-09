@@ -1,0 +1,8 @@
+{
+  "description": "Don't silence the compiler, the type checker or the linter. Each agent adds 'just one' suppression; a swarm multiplies that. Fix the type or the code. If a suppression is truly needed, it is debt the baseline already admits, and a new one needs the ratchet file edited in review (it is a protected path).",
+  "metric": "pattern",
+  "pattern": "@ts-ignore|@ts-nocheck|@ts-expect-error|\\bas any\\b|:\\s*any\\b|<any>|eslint-disable|#\\s*type:\\s*ignore|#\\s*noqa|#\\s*pyright:\\s*ignore|#\\s*mypy:\\s*ignore|#pragma warning disable|\\[SuppressMessage|@SuppressWarnings|//\\s*nolint|#\\[allow\\(|//\\s*@ts-|\\bunsafe\\s*\\{|null!",
+  "paths": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.vue", "**/*.svelte", "**/*.py", "**/*.cs", "**/*.java", "**/*.kt", "**/*.go", "**/*.rs"],
+  "exclude": ["scripts/harness/**", "scripts/design/**", ".agents/**", "**/vendor/**", "**/generated/**", "**/node_modules/**", "**/*.d.ts"],
+  "baseline": null
+}

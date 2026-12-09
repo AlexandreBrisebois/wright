@@ -1,0 +1,8 @@
+{
+  "name": "react",
+  "version": "1.0.0",
+  "summary": "React components with one owner per piece of state, effects only for syncing with the outside, accessible markup and tests that act like a user.",
+  "requires": ["typescript"],
+  "detect": {"files": [], "dependencies": ["react"]},
+  "targets": "React 18 and 19 function components. Check the installed version before using newer APIs (use, Actions, useOptimistic)."
+}

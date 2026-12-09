@@ -1,0 +1,12 @@
+{
+  "kind": "shared",
+  "title": "TypeScript baseline",
+  "summary": "Type check, lint and related unit tests for every TypeScript change. Edit the commands to match your package manager and test runner; in a monorepo use tool.py --in <dir>.",
+  "paths": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
+  "exclude": ["**/node_modules/**", "**/*.d.ts", "**/generated/**"],
+  "checks": {
+    "ts-typecheck": {"run": "python3 scripts/harness/tool.py tsc --noEmit", "timeout": 900},
+    "ts-lint": {"run": "python3 scripts/harness/tool.py eslint {paths}", "timeout": 600},
+    "ts-unit": {"run": "python3 scripts/harness/tool.py vitest related --run {paths}", "timeout": 1200}
+  }
+}

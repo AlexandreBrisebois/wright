@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420" font-family="Inter, system-ui, sans-serif">
+  <!-- Example suite board: one screen ("Saved list"), three states, real copy, token colors only.
+       Replace with your own feature; keep panel ids so specs can cite example-suite.svg#saved-empty. -->
+  <rect width="1040" height="420" fill="#FAFAF7"/>
+  <text x="24" y="32" font-size="20" font-weight="700" fill="#1F2328">Saved list: states at 320px</text>
+  <text x="24" y="54" font-size="13" fill="#57606A">Chose A over B: one primary action per state; state readable without scrolling.</text>
+
+  <g id="saved-default" transform="translate(24,76)">
+    <rect width="320" height="320" rx="16" fill="#FFFFFF" stroke="#D0D7DE"/>
+    <text x="16" y="32" font-size="18" font-weight="700" fill="#1F2328">Saved</text>
+    <text x="16" y="72" font-size="15" fill="#1F2328">Lemon pasta</text>
+    <text x="16" y="92" font-size="13" fill="#57606A">Saved yesterday</text>
+    <line x1="16" y1="108" x2="304" y2="108" stroke="#D0D7DE"/>
+    <text x="16" y="136" font-size="15" fill="#1F2328">Tomato soup</text>
+    <text x="16" y="156" font-size="13" fill="#57606A">Saved Monday</text>
+    <rect x="16" y="256" width="288" height="48" rx="12" fill="#2457C5"/>
+    <text x="160" y="286" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Add a recipe</text>
+  </g>
+
+  <g id="saved-empty" transform="translate(360,76)">
+    <rect width="320" height="320" rx="16" fill="#FFFFFF" stroke="#D0D7DE"/>
+    <text x="16" y="32" font-size="18" font-weight="700" fill="#1F2328">Saved</text>
+    <text x="160" y="140" font-size="15" fill="#1F2328" text-anchor="middle">Nothing saved yet</text>
+    <text x="160" y="164" font-size="13" fill="#57606A" text-anchor="middle">Recipes you save appear here.</text>
+    <rect x="16" y="256" width="288" height="48" rx="12" fill="#2457C5"/>
+    <text x="160" y="286" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Find a recipe</text>
+  </g>
+
+  <g id="saved-error" transform="translate(696,76)">
+    <rect width="320" height="320" rx="16" fill="#FFFFFF" stroke="#D0D7DE"/>
+    <text x="16" y="32" font-size="18" font-weight="700" fill="#1F2328">Saved</text>
+    <rect x="16" y="56" width="288" height="72" rx="12" fill="#FFFFFF" stroke="#B42318"/>
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#B42318">Couldn't load your list</text>
+    <text x="32" y="106" font-size="13" fill="#57606A">You're offline. Your saves are safe.</text>
+    <rect x="16" y="256" width="288" height="48" rx="12" fill="#FFFFFF" stroke="#2457C5"/>
+    <text x="160" y="286" font-size="15" font-weight="600" fill="#1F4FB0" text-anchor="middle">Try again</text>
+  </g>
+</svg>

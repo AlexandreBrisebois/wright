@@ -1,0 +1,13 @@
+{
+  "kind": "shared",
+  "title": "Python baseline",
+  "summary": "Lint, type check and test every Python change. Swap pyright for mypy, or the test command, to match the project.",
+  "paths": ["**/*.py"],
+  "exclude": ["scripts/harness/**", "scripts/design/**", ".agents/**", "**/.venv/**", "**/migrations/**"],
+  "checks": {
+    "py-lint": {"run": "python3 scripts/harness/tool.py ruff check {paths}", "timeout": 600},
+    "py-format": {"run": "python3 scripts/harness/tool.py ruff format --check {paths}", "timeout": 600},
+    "py-types": {"run": "python3 scripts/harness/tool.py pyright {paths}", "timeout": 900},
+    "py-test": {"run": "python3 scripts/harness/tool.py pytest -q", "timeout": 3600}
+  }
+}
