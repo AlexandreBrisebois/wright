@@ -114,12 +114,12 @@ def locked(root: Path):
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             break
-        except FileExistsError:
+        except FileExistsError as exc:
             if time.time() - lock.stat().st_mtime > 30:  # stale lock from a crashed process
                 lock.unlink(missing_ok=True)
                 continue
             if time.monotonic() > deadline:
-                raise TimeoutError(f"lease store is locked: {lock}")
+                raise TimeoutError(f"lease store is locked: {lock}") from exc
             time.sleep(0.05)
     try:
         yield d / "leases.json"
@@ -134,7 +134,7 @@ def read(path: Path) -> list[dict]:
     except (OSError, json.JSONDecodeError):
         return []
     now = time.time()
-    return [l for l in data.get("leases", []) if l.get("expires", 0) > now]
+    return [entry for entry in data.get("leases", []) if entry.get("expires", 0) > now]
 
 
 def write(path: Path, leases: list[dict]) -> None:
@@ -167,7 +167,7 @@ def branch_changes(root: Path, branch: str, base: str) -> list[str]:
 
 def check_branch(root: Path, worker: str, branch: str, base: str) -> int:
     leases = live_leases(root)
-    mine = [p for l in leases if l["worker"] == worker for p in l["paths"]]
+    mine = [p for entry in leases if entry["worker"] == worker for p in entry["paths"]]
     if not mine:
         print(f"error: {worker} holds no live lease to check against", file=sys.stderr)
         return 1
@@ -175,7 +175,7 @@ def check_branch(root: Path, worker: str, branch: str, base: str) -> int:
     for path in branch_changes(root, branch, base):
         if any(overlaps(path, p) for p in mine):
             continue
-        other = holder([l for l in leases if l["worker"] != worker], path)
+        other = holder([entry for entry in leases if entry["worker"] != worker], path)
         if other:
             print(f"outside lease: {path} is leased by {other['worker']}", file=sys.stderr)
             bad += 1
@@ -221,9 +221,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.json:
                 print(json.dumps(leases, indent=2))
-            for l in [] if args.json else leases:
-                left = int((l["expires"] - time.time()) / 60)
-                print(f"{l['worker']}  ({left} min left)  {' '.join(l['paths'])}  {l.get('note', '')}")
+            for entry in [] if args.json else leases:
+                left = int((entry["expires"] - time.time()) / 60)
+                print(f"{entry['worker']}  ({left} min left)  {' '.join(entry['paths'])}  {entry.get('note', '')}")
             return 0
 
         with locked(root) as store:
@@ -241,14 +241,14 @@ def main(argv: list[str] | None = None) -> int:
                 if not paths:
                     ap.error("claim needs at least one path or --feature")
                 wanted = [normalize(root, p) for p in paths]
-                conflicts = [(p, l["worker"]) for p in wanted for l in leases
-                             if l["worker"] != worker and any(overlaps(p, q) for q in l["paths"])]
+                conflicts = [(p, entry["worker"]) for p in wanted for entry in leases
+                             if entry["worker"] != worker and any(overlaps(p, q) for q in entry["paths"])]
                 if conflicts:
                     for p, w in conflicts:
                         print(f"conflict: {p} is leased by {w}", file=sys.stderr)
                     return 1
                 expires = time.time() + parse_ttl(args.ttl)
-                mine = next((l for l in leases if l["worker"] == worker), None)
+                mine = next((entry for entry in leases if entry["worker"] == worker), None)
                 if mine:
                     mine["paths"] = sorted(set(mine["paths"]) | set(wanted))
                     mine["expires"] = max(mine["expires"], expires)
@@ -257,15 +257,15 @@ def main(argv: list[str] | None = None) -> int:
                     leases.append({"worker": worker, "paths": sorted(set(wanted)), "expires": expires, "note": args.note})
                 print(f"{worker} holds {', '.join(sorted(set(wanted)))}")
             elif args.cmd == "renew":
-                for l in leases:
-                    if l["worker"] == worker:
-                        l["expires"] = time.time() + parse_ttl(args.ttl)
+                for entry in leases:
+                    if entry["worker"] == worker:
+                        entry["expires"] = time.time() + parse_ttl(args.ttl)
             elif args.cmd == "release":
                 drop = {normalize(root, p) for p in args.paths}
-                for l in leases:
-                    if l["worker"] == worker:
-                        l["paths"] = [p for p in l["paths"] if drop and p not in drop]
-                leases = [l for l in leases if l["paths"]]
+                for entry in leases:
+                    if entry["worker"] == worker:
+                        entry["paths"] = [p for p in entry["paths"] if drop and p not in drop]
+                leases = [entry for entry in leases if entry["paths"]]
             write(store, leases)
         return 0
     except (ValueError, TimeoutError, subprocess.CalledProcessError) as exc:

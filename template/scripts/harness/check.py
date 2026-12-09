@@ -141,7 +141,7 @@ def body_lines(text: str) -> list[str]:
     if text.startswith("---\n"):
         end = text.find("\n---", 4)
         text = text[end + 4:] if end != -1 else text
-    return [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    return [entry for entry in text.splitlines() if entry.strip() and not entry.lstrip().startswith("#")]
 
 
 def check_shims(root: Path, rep: Report) -> None:

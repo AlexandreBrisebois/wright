@@ -107,8 +107,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 notes.append(f"{rid}: {len(tightened)} entries shrank; lock it in with --tighten")
 
-    for n in notes:
-        print(f"note: {n}")
+    for note in notes:
+        print(f"note: {note}")
     for e in errors:
         print(f"error: [ratchet] {e}", file=sys.stderr)
     print(f"ratchets: {'failed' if errors else 'passed'} ({len(rules)} rules, {len(errors)} errors)")

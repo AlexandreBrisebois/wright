@@ -40,7 +40,8 @@ def git(cwd: Path, *args: str, check: bool = True) -> str:
 
 
 def worktrees(root: Path) -> list[dict]:
-    out, cur = [], {}
+    out: list[dict] = []
+    cur: dict[str, str | bool] = {}
     for line in git(root, "worktree", "list", "--porcelain").splitlines() + [""]:
         if not line:
             if cur:
@@ -93,7 +94,7 @@ def audit(root: Path, base: str) -> list[dict]:
         if dirty:
             reasons.append(f"uncommitted work ({len(dirty.splitlines())} paths): waits for a decision")
         names = {str(path), path.name, branch, branch.rsplit("/", 1)[-1]}
-        holders = sorted({l["worker"] for l in live if l["worker"] in names})
+        holders = sorted({entry["worker"] for entry in live if entry["worker"] in names})
         if holders:
             reasons.append(f"live lease held by {', '.join(holders)}")
         rows.append({"path": str(path), "branch": branch, "verdict": "KEEP" if reasons else "SAFE",

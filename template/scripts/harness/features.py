@@ -35,7 +35,11 @@ class ConfigError(ValueError):
 def as_list(value: object) -> list[str]:
     if value is None:
         return []
-    return [value] if isinstance(value, str) else list(value)  # type: ignore[arg-type]
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return list(value)
+    raise ConfigError(f"expected a string or a list of strings, got {type(value).__name__}")
 
 
 def load(root: Path) -> list[dict]:

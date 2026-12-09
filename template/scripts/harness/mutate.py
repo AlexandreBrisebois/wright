@@ -41,13 +41,14 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crap  # noqa: E402
 from harness_lib import ROOT, any_match, changed_paths, load_json, repo_files  # noqa: E402
 
 CONFIG = ".agents/mutation.json"
-DEFAULTS = {"python": {"test": "python3 -m pytest -x -q {tests}", "max_mutants": 40, "timeout_factor": 4},
+DEFAULTS: dict[str, Any] = {"python": {"test": "python3 -m pytest -x -q {tests}", "max_mutants": 40, "timeout_factor": 4},
             "tools": [], "exclude": [], "fail_on_survivors": True}
 BLOCKED, NOTHING = 77, 78
 
@@ -63,7 +64,7 @@ def load_config(root: Path) -> dict:
     """.agents/mutation.json, plus one fragment per pack in .agents/mutation.d/*.json
     (their "tools" and "exclude" are appended), so a pack never edits a shared file."""
     path = root / CONFIG
-    cfg = {**DEFAULTS, **(load_json(path) if path.is_file() else {})}
+    cfg: dict[str, Any] = {**DEFAULTS, **(load_json(path) if path.is_file() else {})}
     cfg["python"] = {**DEFAULTS["python"], **cfg.get("python", {})}
     cfg["tools"], cfg["exclude"] = list(cfg["tools"]), list(cfg["exclude"])
     folder = root / ".agents/mutation.d"
@@ -98,7 +99,7 @@ def sites(tree: ast.AST) -> list[tuple[str, int, str]]:
     return out
 
 
-def is_hollow(fn: ast.AST) -> bool:
+def is_hollow(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
     body = [s for s in fn.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))]
     return not body or (len(body) == 1 and isinstance(body[0], (ast.Pass, ast.Return))
                         and getattr(body[0], "value", None) is None)
@@ -108,6 +109,7 @@ def mutate(tree: ast.AST, index: int) -> str:
     """Source with the index-th site (in sites() order) mutated."""
     tree = copy.deepcopy(tree)
     seen = -1
+    to_drop: ast.UnaryOp | None = None
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not is_hollow(node):
             seen += 1
@@ -145,15 +147,20 @@ def mutate(tree: ast.AST, index: int) -> str:
         elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
             seen += 1
             if seen == index:
-                node.wright_drop = True  # replaced by its operand below
+                to_drop = node
                 break
-    return ast.unparse(_DropMarkedNot().visit(tree))
+    return ast.unparse(_DropNot(to_drop).visit(tree))
 
 
-class _DropMarkedNot(ast.NodeTransformer):
+class _DropNot(ast.NodeTransformer):
+    """Replace the one targeted `not x` with its operand."""
+
+    def __init__(self, target: ast.UnaryOp | None) -> None:
+        self.target = target
+
     def visit_UnaryOp(self, node: ast.UnaryOp) -> ast.AST:
         self.generic_visit(node)
-        return node.operand if getattr(node, "wright_drop", False) else node
+        return node.operand if node is self.target else node
 
 
 def pick(all_sites: list[tuple[str, int, str]], cap: int) -> list[int]:

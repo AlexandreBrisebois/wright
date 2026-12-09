@@ -1,14 +1,13 @@
 ---
 name: python
-description: Write or review Python - project tooling (uv, ruff, pyright or mypy strict), full type annotations with no Any leaks, parsing outside data once into dataclasses or pydantic models, Literal and enum unions with exhaustive match, explicit exceptions, context-managed resources, asyncio without blocking calls, injected time, FastAPI routes as thin edges, and pytest tests that pin behavior. Use for any .py change or Python review.
+description: Write or review Python - project tooling (uv, ruff, pyright strict), full type annotations with no Any leaks, parsing outside data once into dataclasses or pydantic models, Literal and enum unions with exhaustive match, explicit exceptions, context-managed resources, asyncio without blocking calls, injected time, FastAPI routes as thin edges, and pytest tests that pin behavior. Use for any .py change or Python review.
 ---
 
 # Python
 
 Read `requires-python` (pyproject) or `.python-version` first and use only syntax
 that version supports. Use the project's tools; if it has none, prefer `uv` for
-environments and locking, `ruff` for lint and format, and `pyright` (or `mypy
---strict`) for types. Recommended settings are in
+environments and locking, `ruff` for lint and format, and `pyright` (strict) for types. Recommended settings are in
 `.agents/packs/python/pyproject.recommended.toml`.
 
 ## Types the checker can trust

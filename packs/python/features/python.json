@@ -1,7 +1,7 @@
 {
   "kind": "shared",
   "title": "Python baseline",
-  "summary": "Lint, type check and test every Python change. Swap pyright for mypy, or the test command, to match the project.",
+  "summary": "Lint, type check and test every Python change. Swap the test command to match the project.",
   "paths": ["**/*.py"],
   "exclude": ["scripts/harness/**", "scripts/design/**", ".agents/**", "**/.venv/**", "**/migrations/**"],
   "checks": {

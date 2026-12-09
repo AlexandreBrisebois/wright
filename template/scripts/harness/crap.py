@@ -28,7 +28,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness_lib import ROOT, any_match, changed_paths, load_json, read_text, repo_files  # noqa: E402
+from harness_lib import ROOT, any_match, changed_paths, read_text, repo_files  # noqa: E402
 
 STRIP_RE = re.compile(r"//[^\n]*|#[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
 DECISION_RE = re.compile(r"\b(?:if|elif|else\s+if|case|catch|except|for|foreach|while|when)\b|&&|\|\||\?\?|\s\?\s")

@@ -25,12 +25,13 @@ import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_lib import ROOT, any_match, git, load_json, read_text, repo_files  # noqa: E402
 import crap  # noqa: E402
 
-DEFAULTS = {
+DEFAULTS: dict[str, Any] = {
     "commits": 300, "bulk_commit_files": 100, "source_extensions": [".py", ".ts", ".tsx", ".js", ".go", ".cs"],
     "exclude": [], "test_patterns": ["**/test_*.py", "**/*.test.*", "**/*.spec.*", "**/tests/**"],
     "test_support": ["**/e2e/**", "**/mocks/**", "**/__mocks__/**", "**/fixtures/**", "**/testing/**"],
@@ -43,7 +44,7 @@ IMPORT_RE = re.compile(r"^\s*(?:import\b|from\s+\S+\s+import\b|using\s+[\w.]+;|#
 
 def load_config(root: Path) -> dict:
     path = root / ".agents/swarm.json"
-    cfg = {**DEFAULTS, **(load_json(path) if path.is_file() else {})}
+    cfg: dict[str, Any] = {**DEFAULTS, **(load_json(path) if path.is_file() else {})}
     cfg["thresholds"] = {**DEFAULTS["thresholds"], **cfg.get("thresholds", {})}
     return cfg
 
@@ -92,7 +93,8 @@ def analyze(root: Path, cfg: dict, explicit: list[str], area: str | None, includ
             if area is None or area in f:
                 candidates.append(f)
 
-    records, monoliths = [], []
+    records: list[dict[str, Any]] = []
+    monoliths: list[dict[str, Any]] = []
     for f in candidates:
         text = read_text(root / f)
         if text is None:
@@ -173,7 +175,7 @@ def placement(root: Path, cfg: dict, workers: dict[str, list[str]]) -> dict:
                         coupled.append(f"{f} <-> {g} ({o}, {n} co-changes)")
         try:
             import verify  # noqa: PLC0415
-            sel = verify.plan(root, owned[w]) if owned[w] else {"checks": [], "union": False}
+            sel: dict[str, Any] = verify.plan(root, owned[w]) if owned[w] else {"checks": [], "union": False}
             checks = [c["command"] for c in sel["checks"]]
             union = sel["union"]
         except Exception:

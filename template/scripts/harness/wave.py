@@ -212,7 +212,7 @@ def cmd_start(root: Path, args: argparse.Namespace) -> int:
 def worker_status(root: Path, state: dict, name: str, w: dict) -> dict:
     wt = Path(w.get("worktree", ""))
     row = {"worker": name, "integrated": w.get("integrated", False), "dropped": w.get("dropped", False)}
-    live = {l["worker"]: l for l in lease.live_leases(root)}
+    live = {entry["worker"]: entry for entry in lease.live_leases(root)}
     row["lease_min"] = int((live[name]["expires"] - time.time()) / 60) if name in live else None
     if wt.is_dir():
         row["ahead"] = int(git(root, "rev-list", "--count", f"{state['anchor']}..{w['branch']}", check=False).stdout or 0)

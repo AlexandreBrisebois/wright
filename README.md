@@ -13,8 +13,59 @@ at once, over long sessions. It provides:
 ## Install
 
 ```bash
-python3 install.py /path/to/project --name "My Project"
+uv tool install git+https://github.com/AlexandreBrisebois/wright.git
 ```
+
+Then, for each project:
+
+```bash
+wright /path/to/project --name "My Project"
+wright /path/to/project --verify    # harness check, ruff and pyright, each reported
+```
+
+From a clone, `pipx install /path/to/wright` gives the same `wright` command, and
+`python3 install.py` works in its place without installing anything.
+
+To pick up a newer Wright later (`uv tool upgrade wright`, or `pipx upgrade wright`):
+
+```bash
+wright /path/to/project --update --dry-run   # what would change
+wright /path/to/project --update             # --update-core and --update-packs
+```
+
+`--update-core` covers `scripts/harness/` and `.agents/hooks/`, the harness's own
+code, and nothing else: `AGENTS.md`, skills, features and ratchets are yours. A
+file you edited is kept and listed with a `diff` command; `--force` replaces it.
+`.agents/wright.lock.json` records what was installed so edits can be told apart.
+Commit it. A project installed before it existed has no record: files that differ
+are kept until you review them and use `--force`.
+
+`--verify` exits 0 when all three pass, 1 on a failure and 77 when ruff or pyright
+is not in the project's `.venv/bin` or on `PATH` (reported as `blocked`).
+
+### Install with an agent
+
+Tell your coding agent: *"Install Wright into this project, following the
+'Install with an agent' section of the Wright README."* Nothing prompts, every
+step has an exit code, and the agent needs no path to Wright.
+
+1. `wright --list-packs`. If that fails: `uv tool install git+https://github.com/AlexandreBrisebois/wright.git`
+   (or `pipx install` the same URL).
+2. From the project root: `wright . --name "<project name>" --pack auto`. This
+   writes only what is missing, picks packs from the project's files, and prints
+   a setup checklist.
+3. Every `skipped <file>` line carries the merge steps for that file. Do them,
+   then run `wright .` again; it is safe to repeat.
+4. Fill the checklist (`python3 scripts/harness/check.py --setup` lists it
+   again), starting with the north star in `AGENTS.md`. Ask the user for the
+   purpose and who uses the product; do not invent them.
+5. `python3 scripts/harness/check.py --write-index && python3 scripts/harness/feature_map.py && python3 scripts/harness/check.py`
+   must exit 0.
+6. `wright . --verify`. Exit codes: 0 all passed, 1 a check failed, 77 ruff or
+   pyright is not installed (blocked, report it; it is not a failure), 2 bad usage.
+
+Never use `--force` here (it overwrites the files the user filled in), and leave
+committing to the user.
 
 The installer never overwrites existing files (`--force` to override; `--dry-run`
 to preview). It creates the `.claude/skills` symlink and **freezes existing debt as
@@ -25,6 +76,54 @@ setup checklist. When they are filled or deleted:
 ```bash
 python3 scripts/harness/check.py --write-index && python3 scripts/harness/check.py
 ```
+
+## Troubleshooting
+
+**1. Lint fails on the harness files.** Ruff's rules are your project's, not the
+harness's. Keep the harness out of them. The python pack's recommended config
+(`.agents/packs/python/pyproject.recommended.toml`, python pack 1.0.1 or newer)
+already does; without the pack add this to your config:
+
+```toml
+[tool.ruff]
+extend-exclude = ["scripts/harness", ".agents/hooks"]
+```
+
+Merging an older recommended config makes `ruff check .` report the harness
+(about 180 findings under its rules). `wright <project> --verify` is unaffected:
+it lints the harness with its own fixed rules (`E4,E7,E9,F,B`) and ignores yours.
+
+**2. Type check fails on the harness files.** Same fix, for pyright (the python pack's config already does this):
+
+```toml
+[tool.pyright]
+exclude = ["**/node_modules", "**/__pycache__", "scripts/harness", ".agents"]
+```
+
+**3. A commit hook fails because a tool is missing or "the wrong version".** Wright
+ships no commit hooks. In your own, call the tool directly: no task runner, and
+no version pinned in the hook. For OpenSpec, in `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: openspec
+        name: OpenSpec strict validation
+        entry: openspec validate --all --strict --no-interactive
+        language: system
+        files: ^openspec/
+        pass_filenames: false
+```
+
+**4. An installed project and Wright have drifted apart.** Make the fix in Wright,
+with a test, then run `wright <project> --update --dry-run` and `--update` (see
+Install). Local edits are kept and listed. Do not use `--force` on a plain install
+to do this: it also overwrites your `AGENTS.md` and other filled-in files.
+
+**5. The installer skipped files you already had.** It never overwrites them. For
+each one that needs merging it prints the steps. Follow them, then run
+`wright <project> --verify`.
 
 ## What you get
 
@@ -132,6 +231,7 @@ python3 install.py ../my-app --detect                  # which packs fit
 python3 install.py ../my-app --pack auto               # new install with the detected packs
 python3 install.py ../my-app --add-pack postgres       # add one later
 python3 install.py ../my-app --update-packs            # pull improvements; local edits are kept
+python3 install.py ../my-app --update                  # the harness scripts too
 python3 install.py --list-packs
 ```
 
@@ -162,6 +262,8 @@ Read [principles](template/.agents/core/principles.md) before you extend it, and
 python3 template/scripts/harness/check.py --template
 python3 template/scripts/design/check_design.py --root template --template
 python3 -m unittest discover -s tests -v
+uvx ruff@0.17.6 check template/scripts/harness template/.agents/hooks
+uvx pyright@1.1.414 template/scripts/harness template/.agents/hooks
 ```
 
 ## License

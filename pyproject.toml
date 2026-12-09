@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wright"
+version = "0.1.0"
+description = "An agent harness for projects where many coding agents work on the same codebase."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+
+[project.scripts]
+wright = "install:main"
+
+# install.py finds template/ and packs/ next to itself, so all four ship side by side.
+[tool.hatch.build.targets.wheel]
+only-include = ["install.py", "packs.py", "template", "packs"]
+exclude = ["template/.claude/skills"]  # a symlink; install.py recreates it
+
+[tool.hatch.build.targets.sdist]
+only-include = ["install.py", "packs.py", "template", "packs"]
+exclude = ["template/.claude/skills"]
+
+# Same set as RUFF_RULES in install.py.
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]

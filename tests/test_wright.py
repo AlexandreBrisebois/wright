@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -9,13 +10,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from helpers import GIT_ENV
+
 WRIGHT = Path(__file__).resolve().parents[1]
 TEMPLATE = WRIGHT / "template"
 HOLE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
 def run(*cmd: str, cwd: Path, stdin: str | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=cwd, input=stdin, capture_output=True, text=True)
+    return subprocess.run(cmd, cwd=cwd, input=stdin, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
 
 
 class InstalledProject(unittest.TestCase):

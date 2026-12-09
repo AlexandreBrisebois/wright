@@ -1,6 +1,6 @@
 {
   "name": "python",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "summary": "Typed, checked Python: ruff and a strict type checker, parse-once boundaries with dataclasses or pydantic, explicit errors, safe asyncio, injected time, and pytest tests that can fail.",
   "requires": [],
   "detect": {"files": ["pyproject.toml", "requirements.txt", "requirements-*.txt", "setup.py", "setup.cfg", "uv.lock", "poetry.lock"], "dependencies": []},

@@ -60,13 +60,13 @@ def leased(rel: str, checkout: Path = ROOT) -> tuple[str, str] | None:
     if not leases:
         return None
     me = lease.default_worker(checkout)
-    other = next((l for l in leases if l["worker"] != me and any(lease.overlaps(rel, p) for p in l["paths"])), None)
+    other = next((entry for entry in leases if entry["worker"] != me and any(lease.overlaps(rel, p) for p in entry["paths"])), None)
     if other:
         mins = int((other["expires"] - time.time()) / 60)
         return "deny", (f"{rel} is leased by {other['worker']} for {mins} more min. "
                         "Stay in your owned files; ask the lead to re-plan if you need it.")
-    mine = [l for l in leases if l["worker"] == me]
-    if mine and not any(lease.overlaps(rel, p) for l in mine for p in l["paths"]):
+    mine = [entry for entry in leases if entry["worker"] == me]
+    if mine and not any(lease.overlaps(rel, p) for entry in mine for p in entry["paths"]):
         return "ask", f"{rel} is outside the files leased by {me}; editing it widens your slice."
     return None
 
