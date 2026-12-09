@@ -33,7 +33,7 @@ class Project:
                   *[a for p in packs for a in ("--pack", p)], cwd=WRIGHT)
         assert res.returncode == 0, res.stdout + res.stderr
         for f in self.root.rglob("*"):
-            if f.is_file() and not f.is_symlink() and ".git" not in f.parts:
+            if f.is_file() and not f.is_symlink() and not {".git", "__pycache__"} & set(f.parts):
                 text = f.read_text(encoding="utf-8")
                 if HOLE.search(text):
                     f.write_text(HOLE.sub("filled", text), encoding="utf-8")
