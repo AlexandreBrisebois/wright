@@ -12,7 +12,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Template passes its own harness check
         run: python3 template/scripts/harness/check.py --template
       - name: Install and enforcement tests
