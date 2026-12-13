@@ -1,0 +1,12 @@
+{
+  "kind": "shared",
+  "title": "Go baseline",
+  "summary": "Format, vet and test every Go change.",
+  "paths": ["**/*.go", "**/go.mod", "**/go.sum"],
+  "exclude": ["**/vendor/**"],
+  "checks": {
+    "go-format": {"run": "out=$(git ls-files -co --exclude-standard '*.go' | xargs gofmt -l) && { test -z \"$out\" || { echo \"$out\"; false; }; }", "timeout": 300},
+    "go-vet": {"run": "python3 scripts/harness/tool.py go vet ./...", "timeout": 900},
+    "go-test": {"run": "python3 scripts/harness/tool.py go test ./... -count=1", "timeout": 1800}
+  }
+}

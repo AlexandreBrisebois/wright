@@ -2,7 +2,7 @@
 
 ## Contract first
 
-- The approved contract ({{CONTRACT_PATHS}}) is the source of truth. The order is
+- The approved contract (named under [authority and trust](../../AGENTS.md#authority-and-trust)) is the source of truth. The order is
   contract → tests → implementation.
 - Change the contract first, then regenerate derived artifacts (clients, mocks,
   maps) in the same slice. Never hand-edit generated output: change its input and

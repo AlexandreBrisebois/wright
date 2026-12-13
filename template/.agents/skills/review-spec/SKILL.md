@@ -11,7 +11,7 @@ change against approved intent only; do not mix in defect or quality ratings.
 ## Checklist
 
 1. **Requirements and scenarios:** compare code and tests with each requirement and
-   acceptance scenario in {{SPEC_LOCATION}}. Flag scenarios that are missing,
+   acceptance scenario in the contracts named in AGENTS.md. Flag scenarios that are missing,
    partial or contradicted, and scenarios without a test.
 2. **Language and design fidelity:** check user-facing names and copy against
    [ontology](../../core/ontology.md) "Avoid" terms and any approved designs.

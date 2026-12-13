@@ -15,11 +15,11 @@ wright = "install:main"
 
 # install.py finds template/ and packs/ next to itself, so all four ship side by side.
 [tool.hatch.build.targets.wheel]
-only-include = ["install.py", "packs.py", "template", "packs"]
+only-include = ["install.py", "packs.py", "fit.py", "template", "packs"]
 exclude = ["template/.claude/skills"]  # a symlink; install.py recreates it
 
 [tool.hatch.build.targets.sdist]
-only-include = ["install.py", "packs.py", "template", "packs"]
+only-include = ["install.py", "packs.py", "fit.py", "template", "packs"]
 exclude = ["template/.claude/skills"]
 
 # Same set as RUFF_RULES in install.py.

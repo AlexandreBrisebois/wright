@@ -31,6 +31,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 PACKS = Path(__file__).resolve().parent / "packs"
@@ -267,7 +268,20 @@ def remove(target: Path, name: str) -> list[str]:
 SKIP = {".git", "node_modules", ".venv", "venv", "bin", "obj", "dist", "build", ".next", "target", "vendor"}
 
 
+def git_files(target: Path) -> list[str] | None:
+    """Tracked and untracked files git does not ignore; None outside a repository."""
+    try:
+        res = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=target, capture_output=True,
+                             text=True, check=True)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+    return [f for f in res.stdout.split("\0") if f and (target / f).is_file()]
+
+
 def project_files(target: Path, limit: int = 20000) -> list[str]:
+    listed = git_files(target)
+    if listed is not None:
+        return [f for f in listed if not SKIP & set(f.split("/")[:-1]) and not f.startswith(".wright")][:limit]
     out = []
     for dirpath, dirnames, filenames in os.walk(target):
         dirnames[:] = [d for d in dirnames if d not in SKIP and not d.startswith(".wright")]
@@ -276,6 +290,13 @@ def project_files(target: Path, limit: int = 20000) -> list[str]:
             if len(out) >= limit:
                 return out
     return out
+
+
+def glob_match(path: str, glob: str) -> bool:
+    """Repo glob: `**/` spans any number of folders, `*` stays within one."""
+    regex = "".join({"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}.get(part, re.escape(part))
+                    for part in re.split(r"(\*\*/|\*\*|\*|\?)", glob))
+    return bool(re.fullmatch(regex, path))
 
 
 def dependencies(target: Path, files: list[str]) -> set[str]:

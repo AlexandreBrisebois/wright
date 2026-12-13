@@ -28,7 +28,7 @@ dependencies. Keep going after the first defect. Look especially for:
   production startup, background workers, and the test host, so tests pass on a
   graph that never runs in production. Scoped state captured into longer-lived
   objects.
-- {{PROJECT_SPECIFIC_DEFECT_PATTERNS}}
+- Patterns this project has been bitten by (add them here as they appear).
 
 A changed behavior whose only test is tautological or side-channel counts as
 untested: report the defect as unproven by tests, not as covered.

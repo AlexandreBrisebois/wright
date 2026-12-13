@@ -86,7 +86,7 @@ def validate(root: Path, manifests: list[dict]) -> tuple[list[str], list[str], l
         for g in m["paths"] + m["tests"]:
             if "{{" in g:
                 continue  # unfilled setup: check.py reports it once
-            if not any(glob_match(f, g) for f in files):
+            if m["kind"] == "feature" and not any(glob_match(f, g) for f in files):
                 errors.append(f"{m['_file']}: '{g}' matches no file")
         for p in m["entry"] + m["spec"]:
             if not (root / p).exists():

@@ -48,7 +48,7 @@ reasons, and the blast radius before editing. A planned file whose blast radius
 is the whole suite is a placement problem (see `review-modularity`).
 
 Exit codes for check commands: `0` passed, `77` or `127` blocked, `78` nothing to
-check (not-applicable), anything else failed. Unfilled setup (`{{PLACEHOLDER}}`
+check (not-applicable), anything else failed. Unfilled setup (a double-braced token
 in a check command or a harness file) is reported once as blocked, "setup
 incomplete"; `check.py --setup` lists the checklist.
 

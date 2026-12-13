@@ -1,0 +1,8 @@
+{
+  "description": "A discarded error is a failure nobody hears about. Handle it or return it.",
+  "metric": "pattern",
+  "pattern": "(?:^|[\\s,])_\\s*(?::)?=\\s*err\\b|,\\s*_\\s*:?=\\s*[\\w.]+\\.(?:Open|Create|ReadFile|Marshal|Unmarshal|Atoi|Parse)\\w*\\(",
+  "paths": ["**/*.go"],
+  "exclude": ["**/vendor/**", "**/*_test.go", "**/*.pb.go"],
+  "baseline": null
+}

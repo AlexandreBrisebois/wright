@@ -7,7 +7,6 @@ normative behavior; this file only orients.
 
 | Term                | Meaning                     | Avoid            | Lives in (code / spec)   |
 | ------------------- | --------------------------- | ---------------- | ------------------------ |
-| {{TERM}}            | {{MEANING}}                 | {{BANNED_TERMS}} | {{SEAM}}                 |
 
 Do not infer that a wire DTO, a storage entity and UI state are the same thing just
 because they share a name.

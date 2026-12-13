@@ -15,7 +15,7 @@ HOLE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 # GIT_CONFIG_GLOBAL: fixtures must not inherit the developer's git config. With commit.gpgsign on,
 # every fixture commit is signed with their key, at about a second each.
 GIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
-           "GIT_CONFIG_GLOBAL": os.devnull}
+           "GIT_CONFIG_GLOBAL": os.devnull, "WRIGHT_NO_PROBE": "1"}
 
 
 def run(*cmd: str, cwd: Path, stdin: str | None = None, env: dict | None = None) -> subprocess.CompletedProcess:

@@ -134,11 +134,11 @@ class Mutation(unittest.TestCase):
         self.assertEqual(res.returncode, 1)
         self.assertIn("Cover the uncovered", res.stderr)
 
-    def test_other_languages_need_a_tool_and_nothing_to_mutate_is_78(self):
+    def test_a_language_with_no_tool_is_not_applicable(self):
         self.p.write("src/app.ts", "export const a = 1 > 0\n")
         res = self.p.script(MUTATE, "src/app.ts")
-        self.assertEqual(res.returncode, 77)
-        self.assertIn("no mutation tool", res.stderr)
+        self.assertEqual(res.returncode, 78)
+        self.assertIn("no tool configured", res.stdout)
         self.assertEqual(self.p.script(MUTATE, "README.md").returncode, 78)
 
     def test_configured_tool_runs_with_paths(self):

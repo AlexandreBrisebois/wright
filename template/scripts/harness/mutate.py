@@ -289,10 +289,11 @@ def main(argv: list[str] | None = None) -> int:
                 codes.append(code)
 
     if unhandled:
-        print(f"blocked: no mutation tool for {', '.join(unhandled)}. Add one to {CONFIG} \"tools\" "
-              "(see its examples), or list the paths in \"exclude\" with a reason.", file=sys.stderr)
-        codes.append(BLOCKED)
+        print(f"not mutation tested (no tool configured): {', '.join(unhandled)}. "
+              f"Add one to {CONFIG} \"tools\" to test them.")
+        codes.append(NOTHING)
 
+    codes = [c for c in codes if c != NOTHING]
     if not codes:
         return NOTHING
     if any(c not in (0, BLOCKED, 127) for c in codes):

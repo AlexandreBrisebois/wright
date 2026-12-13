@@ -14,6 +14,9 @@
 
 Installed as a package, `wright` replaces `python3 install.py`.
 
+--purpose, --users and --contracts fill the three things only a person knows; the commands are
+derived from the project. New check commands are tried once (skip with --no-probe).
+
 --pack auto installs every detected pack. Packs pull in the packs they require.
 
 Copies template/ into the target without overwriting existing files (unless
@@ -28,6 +31,7 @@ import hashlib
 import json
 import os
 
+import fit as fitting
 import packs as packlib
 import shutil
 import subprocess
@@ -100,6 +104,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--name", help="project name (default: target folder name)")
     ap.add_argument("--force", action="store_true", help="overwrite existing files")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--purpose", help="one line: what the project is for")
+    ap.add_argument("--users", help="who uses it, and under what conditions")
+    ap.add_argument("--contracts", help="where the approved specs or contracts live")
+    ap.add_argument("--no-probe", action="store_true", help="do not run the new checks against the project")
     ap.add_argument("--pack", action="append", default=[], help="install a pack with the harness ('auto' = detected)")
     ap.add_argument("--add-pack", action="append", default=[])
     ap.add_argument("--update-packs", action="store_true")
@@ -110,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--verify", action="store_true", help="run harness check, ruff and pyright on an installed target")
     ap.add_argument("--list-packs", action="store_true")
     args = ap.parse_args(argv)
+    args.probe = not (args.no_probe or os.environ.get("WRIGHT_NO_PROBE"))
 
     if args.list_packs:
         for name, meta in packlib.available().items():
@@ -141,12 +150,18 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
             names = expand(target, args.add_pack)
             overlap = drop_app_baseline(target, names, args.dry_run) if names else []
+            before = set(packlib.read_lock(target)["packs"])
             lines = (update_core(target, args.force, args.dry_run) if args.update_core else []) + \
                 (packlib.install(target, names, args.dry_run) if names else []) + \
                 (packlib.update(target, args.force, args.dry_run) if args.update_packs else []) + \
                 (packlib.remove(target, args.remove_pack) if args.remove_pack else []) + overlap
             print("\n".join(lines), flush=True)
             if not args.dry_run:
+                fit_new(target, before, args.probe)
+                if args.probe and args.update_packs:
+                    for pack in sorted(before):
+                        print("".join(f"{line}\n" for line in fitting.prune_mutation(target, pack)), end="")
+                warn_uncovered(target)
                 refresh(target)
             return 0
     except packlib.PackError as exc:
@@ -157,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         names = expand(target, args.pack)
         covered = baseline_packs(target, names)
+        missing = fitting.uncovered(target, covered) if covered else []
     except packlib.PackError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -169,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
         if any(p.is_symlink() for p in list(src.parents)[: len(rel.parts) - 1]):
             continue  # files reached through a symlinked folder (.claude/skills/*)
         dst = target / rel
-        if covered and rel.as_posix() == APP_BASELINE:
+        if covered and not missing and rel.as_posix() == APP_BASELINE:
             continue
         needs = ADDED.get(rel.as_posix())
         if needs and not args.force and (target / needs).is_file() and digest(target / needs) != digest(TEMPLATE / needs):
@@ -203,7 +219,9 @@ def main(argv: list[str] | None = None) -> int:
     if skipped:
         print(f"  to compare a skipped file with Wright's copy: diff <file> {TEMPLATE}/<file>")
     sys.stdout.flush()
-    if covered:
+    if covered and missing:
+        print(f"  kept {APP_BASELINE} for {', '.join(missing)}: no pack checks it; fill in its commands")
+    elif covered:
         print(f"  not written {APP_BASELINE}: the {', '.join(covered)} pack supplies the baseline checks"
               " (add a manifest for any other language)")
         if not args.dry_run:
@@ -212,7 +230,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
 
+    if missing:
+        app = target / APP_BASELINE
+        if app.is_file():
+            globs = ", ".join(f'"**/*{suffix}"' for suffix in missing)
+            app.write_text(app.read_text(encoding="utf-8").replace('"{{SOURCE_GLOB}}"', globs), encoding="utf-8")
     try:
+        before = set(packlib.read_lock(target)["packs"])
         if names:
             print("\n".join(packlib.install(target, names)), flush=True)
             subprocess.run([sys.executable, str(target / "scripts/harness/check.py"), "--root", str(target),
@@ -222,13 +246,20 @@ def main(argv: list[str] | None = None) -> int:
     except packlib.PackError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    fit_new(target, before, args.probe)
+    subprocess.run([sys.executable, str(target / "scripts/harness/feature_map.py"), "--root", str(target)],
+                   capture_output=True)
+    if "AGENTS.md" in written:
+        agents = target / "AGENTS.md"
+        text = agents.read_text(encoding="utf-8")
+        for key, value in fitting.answers(target, args.purpose, args.users, args.contracts).items():
+            text = text.replace("{{%s}}" % key, value)
+        agents.write_text(text, encoding="utf-8")
     print("\nratchets: freezing existing debt as the baseline", flush=True)
     subprocess.run([sys.executable, str(target / "scripts/harness/ratchet.py"), "--root", str(target), "--init"])
     print("\nsetup checklist (fill or delete each placeholder; start with the north star in AGENTS.md):", flush=True)
     subprocess.run([sys.executable, str(target / "scripts/harness/check.py"), "--root", str(target), "--setup"])
-    print("\nnext: fill the placeholders, delete rows you don't need, add project skills,"
-          "\n      add one .agents/features/<id>.json per feature (see scripts/harness/features.py),"
-          "\n      set a mutation tool for non-Python code in .agents/mutation.json,"
+    print("\nnext: fill any placeholder listed above (--purpose, --users and --contracts do it at install),"
           "\n      then run: python3 scripts/harness/check.py --write-index && python3 scripts/harness/feature_map.py"
           "\n                && python3 scripts/harness/check.py")
     return 0
@@ -253,11 +284,39 @@ def baseline_packs(target: Path, names: list[str]) -> list[str]:
     return sorted({n for n in wanted if meta.get(n, {}).get("baseline")})
 
 
+def fit_new(target: Path, before: set[str], run_checks: bool) -> None:
+    """Fit the manifests of packs installed by this run to the project's own commands."""
+    lock = packlib.read_lock(target)["packs"]
+    new = sorted(set(lock) - before)
+    seeded = {n: f".agents/features/{n}.json" for n in new if f".agents/features/{n}.json" in lock[n]["seed"]}
+    report = fitting.fit(target, seeded, run_checks)
+    if run_checks:
+        for name in new:
+            report += fitting.prune_mutation(target, name)
+    if report:
+        print("\n".join(["checks, tried on this project:" if run_checks else "checks:", *report]), flush=True)
+
+
+def warn_uncovered(target: Path) -> None:
+    """Say which languages have neither a pack nor a manifest of their own."""
+    packs = list(packlib.read_lock(target)["packs"])
+    globs = []
+    for path in (target / ".agents/features").glob("*.json"):
+        if path.name != "harness.json":
+            data = json.loads(path.read_text(encoding="utf-8"))
+            globs += data.get("paths", [])
+    files = fitting.source_files(target)
+    missing = [s for s in fitting.uncovered(target, packs)
+               if not any(f.endswith(s) and any(packlib.glob_match(f, g) for g in globs) for f in files)]
+    if missing:
+        print(f"  warning: no check covers {', '.join(missing)} files; add a pack (--add-pack) or a manifest")
+
+
 def drop_app_baseline(target: Path, names: list[str], dry_run: bool) -> list[str]:
     """A language pack and app.json would run the same checks twice: remove app.json if
     nobody filled it in, otherwise say so."""
     app, covered = target / APP_BASELINE, baseline_packs(target, names)
-    if not covered or not app.is_file():
+    if not covered or not app.is_file() or fitting.uncovered(target, covered):
         return []
     if digest(app) == digest(TEMPLATE / APP_BASELINE):
         if not dry_run:
@@ -374,7 +433,11 @@ def verify(target: Path) -> int:
             ("pyright", find("pyright"), ["-p", str(config), "scripts/harness", ".agents/hooks"]),
         ]
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+        has_python = any(f.endswith(".py") for f in fitting.source_files(target))
         for name, exe, argv in checks:
+            if not exe and not has_python:
+                print(f"{name}: not-applicable (no Python in this project; it only lints Wright's own scripts)")
+                continue
             if not exe:
                 results.append("blocked")
                 print(f"{name}: blocked ({name} is not installed; looked in .venv/bin and PATH)")

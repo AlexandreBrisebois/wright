@@ -65,7 +65,8 @@ step has an exit code, and the agent needs no path to Wright.
    then run `wright .` again; it is safe to repeat.
 4. Fill the checklist (`python3 scripts/harness/check.py --setup` lists it
    again), starting with the north star in `AGENTS.md`. Ask the user for the
-   purpose and who uses the product; do not invent them.
+   purpose and who uses the product; do not invent them. Passing `--purpose` and
+   `--users` in step 2 does the same.
 5. `python3 scripts/harness/check.py --write-index && python3 scripts/harness/feature_map.py && python3 scripts/harness/check.py`
    must exit 0.
 6. `wright . --verify`. Exit codes: 0 all passed, 1 a check failed, 77 ruff or
@@ -74,10 +75,15 @@ step has an exit code, and the agent needs no path to Wright.
 Never use `--force` here (it overwrites the files the user filled in), and leave
 committing to the user.
 
-With a language pack (`python`, `typescript`, `dotnet`), the pack supplies the
-baseline checks, so `.agents/features/app.json` is not written. The Python checks
-follow the project: mypy instead of pyright if that is what it configures, and no
-format check on existing code that was never formatted with ruff.
+Pass `--purpose`, `--users` and `--contracts` to leave nothing to fill: the setup
+and test commands are derived from the project.
+
+Language packs (`python`, `typescript`, `dotnet`, `go`) supply the baseline
+checks, so `.agents/features/app.json` is written only for a language no pack
+covers. New checks use the project's own scripts and are tried once. A lint or
+format check that fails on today's code is loosened or left out; tests and type
+checks are always kept and reported. This runs the project's build and tests;
+`--no-probe` skips it. A mutation tool that is not installed is left off.
 
 The installer never overwrites existing files (`--force` to override; `--dry-run`
 to preview). It creates the `.claude/skills` symlink and **freezes existing debt as
@@ -231,6 +237,7 @@ stack*, and they travel from project to project:
 | `vue` (needs typescript) | script setup + typed contracts, computed over watchers, one-writer stores, Nuxt notes |
 | `dotnet` | analyzers as errors, per-domain DI and EF config, cancellation and lifetimes, TimeProvider, tests on the real composition |
 | `python` | ruff + strict types, parse once, explicit errors, safe asyncio, injected clocks, pytest |
+| `go` | errors, context and goroutine ownership; format, vet and test checks; a discarded-error ratchet |
 | `postgres` | expand/migrate/contract, lock-aware DDL, constraints as the last defense, idempotent writes, real-Postgres tests |
 | `writing` | one skill for READMEs, ADRs, release notes and posts: draft, check claims, reader review, premortem, AI-tells |
 

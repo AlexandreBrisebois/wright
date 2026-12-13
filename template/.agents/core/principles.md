@@ -116,5 +116,5 @@ one file), one ratchet per file, a generated skills index and feature map.
 - Say why in a clause when the reason isn't obvious; models generalize from it.
 - Avoid noun stacks. If a sentence has to be parsed twice, it will be applied
   inconsistently.
-- Use placeholders (`{{LIKE_THIS}}`) for anything project-specific; `check.py`
+- Use placeholders (capitals in double braces) for anything project-specific; `check.py`
   refuses to pass until they are filled or deleted.

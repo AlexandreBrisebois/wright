@@ -20,7 +20,7 @@ FRONTMATTER = re.compile(r"\A---\nname: ([a-z0-9-]+)\ndescription: (.+?)\n---\n"
 
 class Structure(unittest.TestCase):
     def test_expected_packs_exist(self):
-        for name in ("design", "typescript", "react", "nextjs", "vue", "dotnet", "python", "postgres", "writing"):
+        for name in ("design", "typescript", "react", "nextjs", "vue", "dotnet", "python", "postgres", "writing", "go"):
             self.assertIn(name, ALL)
 
     def test_every_pack_is_well_formed(self):

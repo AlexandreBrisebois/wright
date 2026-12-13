@@ -6,15 +6,15 @@ them there, short. Put here what a product or UX trade-off needs beyond that.
 
 ## Who it serves and what success feels like
 
-{{USERS_AND_OUTCOME}}
+_Not written yet. Add it when a trade-off needs it._
 
 ## Quality bar
 
-{{QUALITY_BAR}}
+_Not written yet._
 
 ## Non-goals
 
-{{WHAT_THIS_PRODUCT_DELIBERATELY_DOES_NOT_DO}}
+_Not written yet._
 
 <!-- Test every line: would it change a decision? If not, cut it. Product facts
      that change often belong in specs. Engineering rules live in engineering.md. -->

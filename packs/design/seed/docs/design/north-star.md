@@ -6,22 +6,22 @@ Read by the `designer` skill before any user-visible work. Keep it under a page.
 
 When someone finishes using {{PROJECT_NAME}}, they should feel:
 
-> {{ONE_SENTENCE_FEELING}}
+> _Not written yet. The designer skill writes it with you._
 
 ## Who and when
 
-{{PRIMARY_USERS_AND_REAL_CONDITIONS}}
+_Not written yet. Until then, use the users in AGENTS.md._
 <!-- e.g. "Parents on a phone at 5pm, one hand busy, interrupted often." -->
 
 ## Personality
 
 | We are             | We are not            |
 | ------------------ | --------------------- |
-| {{THREE_ADJECTIVES}} | {{THREE_ANTI_ADJECTIVES}} |
+| _not written yet_ | _not written yet_ |
 
 ## References
 
-{{TWO_OR_THREE_PRODUCTS_WHOSE_FEEL_YOU_ADMIRE_AND_WHY}}
+_Not written yet._
 
 ## Non-negotiables
 

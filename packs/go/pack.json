@@ -1,0 +1,9 @@
+{
+  "name": "go",
+  "version": "1.0.0",
+  "summary": "Go that fails loudly: errors handled where they happen, context carried through, goroutines with an owner, table tests that can fail.",
+  "baseline": true,
+  "requires": [],
+  "detect": {"files": ["go.mod"], "dependencies": []},
+  "targets": "Go 1.22 and later. Read the go directive in go.mod before using newer features."
+}
