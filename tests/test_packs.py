@@ -122,6 +122,14 @@ class Detect(unittest.TestCase):
                 self.assertIn(name, found)
             self.assertNotIn("vue", found)
 
+    def test_a_compose_file_means_postgres_only_when_it_runs_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            compose = Path(tmp) / "docker-compose.yml"
+            compose.write_text("services:\n  web:\n    image: nginx\n")
+            self.assertNotIn("postgres", dict(packlib.detect(Path(tmp))))
+            compose.write_text("services:\n  db:\n    image: postgres:17\n")
+            self.assertIn("postgres", dict(packlib.detect(Path(tmp))))
+
 
 class UpdateAndRemove(unittest.TestCase):
     def setUp(self):
@@ -135,6 +143,20 @@ class UpdateAndRemove(unittest.TestCase):
         packlib.PACKS = self.orig
         self.tmp.cleanup()
         self.p.close()
+
+    def test_a_skill_dropped_from_a_pack_leaves_no_empty_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            packlib.install(root, ["writing"])
+            old = root / ".agents/skills/writing-old/SKILL.md"
+            old.parent.mkdir(parents=True)
+            old.write_text("x")
+            lock = packlib.read_lock(root)
+            lock["packs"]["writing"]["owned"][".agents/skills/writing-old/SKILL.md"] = packlib.digest(old)
+            packlib.write_lock(root, lock)
+            packlib.update(root)
+            self.assertFalse(old.parent.exists())
+            self.assertTrue((root / ".agents/skills/writing/SKILL.md").is_file())
 
     def test_update_keeps_local_edits_and_updates_the_rest(self):
         root = self.p.root

@@ -17,6 +17,7 @@ table below is generated from it; never edit the table by hand.
 | [`review-modularity`](review-modularity/SKILL.md) | Measure where parallel agents will collide and decide placement. Mode A checks a planned change or fan-out before editing (placement and ownership table, GO/NO-GO). Mode B audits a diff, area or repository for choke points, hotspots and test monoliths. Use before fanning out writers, when planning a multi-file change, or when asked for a modularity or SRP audit. Read-only. |
 | [`review-quality`](review-quality/SKILL.md) | Read-only review of a diff for avoidable complexity, weak or fake tests, duplicate systems, dead code and poor fit with established repository patterns. Use only when the user asks for a quality, slop or maintainability review. Not a bug hunt; use review-defects for that. |
 | [`review-spec`](review-spec/SKILL.md) | Read-only review of whether a diff delivers the approved specification, scenario by scenario, with no unrequested scope. Use when the user asks to check a change against its spec, issue or acceptance criteria. Not for code defects or quality. |
+| [`tech-debt`](tech-debt/SKILL.md) | Find, measure, rank and clear technical debt that makes agents spend more tokens, time or retries to build and test this project. Use when asked to hunt, audit or pay down debt, remove comments, skipped or flaky tests or dead code, speed up agent work or cut token cost. Not for reviewing a diff (use review-quality) or for one session's friction (use harness-retro). |
 <!-- END:skills-index -->
 
 ## Writing a skill

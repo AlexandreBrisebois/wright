@@ -1,7 +1,7 @@
 {
   "name": "writing",
-  "version": "1.0.0",
-  "summary": "Writing about the project - READMEs, docs, ADRs, release notes, announcements, posts - with one canonical draft, reviews tied to a revision, claims checked against their sources, and a premortem before publishing.",
+  "version": "2.0.0",
+  "summary": "Writing about the project - READMEs, docs, ADRs, release notes, announcements, posts - in one skill: bottom line first, claims checked against their sources, reader review, a premortem and an AI-tells check.",
   "requires": [],
   "detect": {
     "files": [

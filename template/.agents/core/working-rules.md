@@ -13,7 +13,15 @@ authorized to touch, the **acceptance check**, and the **stopping point**.
   in-file edits; never reset, stash or overwrite work you did not make.
 - Find where the change belongs: `feature_map.py --owner <path>`, or the
   [feature map](../../docs/generated/feature-map.md) from the user's words.
-- Resolve consequential unknowns about intent or scope before dependent work.
+- Resolve consequential unknowns about intent or scope before dependent work. Ask
+  focused questions: one at a time when answers depend on each other, up to three
+  when they don't, none when the task is clear.
+- **With a person in the conversation,** pause after scoping a multi-step edit for
+  their go-ahead, unless they already approved the plan (a worker's brief counts).
+  For work too large or context-heavy for this session, stop at the plan and
+  write the prompt that starts a fresh one.
+- **Check current docs** before choosing a tool or API, and prefer the supported
+  path over a custom wrapper.
 
 ## First, make it work
 
@@ -53,12 +61,17 @@ time, attack the premise after two strikes, fix the root cause).
   uncovered, kill the survivors, delete dead code) and the ratchets (size,
   suppressions, untested risk may shrink, never grow). A result proves only the
   revision it ran on: any later edit makes it stale.
+- **No code comments** unless a person asked for one, and **no new skipped
+  tests**. Carry intent in names, types and tests.
 - **One verifiable unit at a time.** Finish a small unit and check it before
   starting the next.
 - Before claiming done, run the [scope review](verification.md#scope-review).
 
 ## Practice
 
+- **Say what you don't know.** Mark inference and doubt as such, and say when the
+  plan has a flaw.
+- **Keep answers short** and match the effort to the size of the task.
 - **Delegate only independent work.** Keep dependent work sequential. Fan out only
   with **disjoint file ownership**, and only when the user or host authorizes it;
   availability is not authorization. For 2+ parallel writers, the lead loads

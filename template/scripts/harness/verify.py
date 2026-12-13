@@ -19,6 +19,9 @@ claims paths and names the checks they need; a manifest's "always" checks run
 on any change. A path that no manifest claims selects every check (union):
 verification is never silently reduced.
 
+A check that did not pass keeps the end of its output in the record ("tail"),
+so the reason survives a lost session; --status prints it.
+
 Check commands may use {paths}: the changed paths that selected the check.
 Result per check: passed (exit 0), failed, blocked (exit 77 or 127: missing
 tool, service or data), not-run (timeout or interrupted), not-applicable
@@ -27,10 +30,14 @@ tool, service or data), not-run (timeout or interrupted), not-applicable
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
+import os
 import shlex
+import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -41,6 +48,7 @@ import features  # noqa: E402
 BLOCKED_CODES = {77, 127}
 PLACEHOLDER_RE = __import__("re").compile(r"\{\{[A-Z0-9_]+\}\}")
 NOT_APPLICABLE_CODE = 78  # the check ran and found nothing it applies to
+TAIL_LINES, TAIL_CHARS = 40, 4000
 
 
 ConfigError = features.ConfigError
@@ -95,6 +103,46 @@ def plan(root: Path, paths: list[str]) -> dict:
     }
 
 
+def kill_tree(proc: subprocess.Popen) -> None:
+    if os.name == "posix":
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        proc.kill()
+    proc.wait()
+
+
+def run_command(command: str, root: Path, timeout: float) -> tuple[int | None, str, str]:
+    """Run one check, streaming its output. Returns (exit code or None, why, tail of the output)."""
+    proc = subprocess.Popen(command, shell=True, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            start_new_session=os.name == "posix", env={**os.environ, "PYTHONUNBUFFERED": "1"})
+    kept = [""]
+
+    def pump() -> None:
+        decode = codecs.getincrementaldecoder("utf-8")(errors="replace").decode
+        while chunk := proc.stdout.read1(65536):  # type: ignore[union-attr]
+            text = decode(chunk)
+            kept[0] = (kept[0] + text)[-TAIL_CHARS:]
+            sys.stdout.write(text)
+            sys.stdout.flush()
+
+    reader = threading.Thread(target=pump, daemon=True)
+    reader.start()
+    code, why = None, ""
+    try:
+        code = proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        why = f"timeout after {timeout}s"
+        kill_tree(proc)
+    except KeyboardInterrupt:
+        why = "interrupted"
+        kill_tree(proc)
+    reader.join(timeout=5)
+    return code, why, "\n".join(kept[0].splitlines()[-TAIL_LINES:])
+
+
 def run_checks(root: Path, selection: dict) -> list[dict]:
     results = []
     interrupted = False
@@ -109,18 +157,18 @@ def run_checks(root: Path, selection: dict) -> list[dict]:
             continue
         print(f"--> {check['name']}: {check['command']}", flush=True)
         start = time.monotonic()
-        try:
-            proc = subprocess.run(check["command"], shell=True, cwd=root, timeout=check["timeout"])
-            code = proc.returncode
+        code, why, tail = run_command(check["command"], root, check["timeout"])
+        if code is None:
+            result, detail, interrupted = "not-run", why, why == "interrupted"
+        else:
             result = ("passed" if code == 0 else "blocked" if code in BLOCKED_CODES
                       else "not-applicable" if code == NOT_APPLICABLE_CODE else "failed")
             detail = f"exit {code}"
-        except subprocess.TimeoutExpired:
-            result, detail = "not-run", f"timeout after {check['timeout']}s"
-        except KeyboardInterrupt:
-            result, detail, interrupted = "not-run", "interrupted", True
-        results.append({"name": check["name"], "result": result, "detail": detail,
-                        "seconds": round(time.monotonic() - start, 1)})
+        entry = {"name": check["name"], "result": result, "detail": detail,
+                 "seconds": round(time.monotonic() - start, 1)}
+        if result not in ("passed", "not-applicable") and tail:
+            entry["tail"] = tail
+        results.append(entry)
     results += [{"name": n, "result": "not-applicable"} for n in selection["not_applicable"]]
     return results
 
@@ -147,6 +195,11 @@ def record_state(root: Path, path: Path) -> tuple[str, str]:
 def status(root: Path, path: Path) -> int:
     state, detail = record_state(root, path)
     print(f"{state}: {detail}")
+    for r in load_json(path).get("results", []) if state != "missing" else []:
+        if r["result"] in ("failed", "blocked", "not-run"):
+            print(f"\n{r['result']}: {r['name']}  {r.get('detail', '')}")
+            if r.get("tail"):
+                print(r["tail"])
     return 0 if state == "current" and load_json(path).get("outcome") == "passed" else 1
 
 

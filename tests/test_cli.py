@@ -103,7 +103,7 @@ class UpdateCore(unittest.TestCase):
 
     def test_install_records_core_files(self):
         recorded = json.loads((self.root / install.CORE_LOCK).read_text())["files"]
-        self.assertEqual(sorted(recorded), install.core_files())
+        self.assertEqual(sorted(recorded), sorted([*install.core_files(), *install.ADDED]))
 
     def test_untouched_file_is_updated_and_project_content_is_not(self):
         agents = (self.root / "AGENTS.md").read_text()

@@ -2,6 +2,7 @@
   "name": "typescript",
   "version": "1.0.0",
   "summary": "TypeScript that the compiler can defend: strict config, types at the boundary, exhaustive unions, honest async, focused tests.",
+  "baseline": true,
   "requires": [],
   "detect": {"files": ["tsconfig.json", "tsconfig.*.json"], "dependencies": ["typescript"]},
   "targets": "TypeScript 5.x and later, Node 20+. Check the installed version in the lockfile before using newer syntax."

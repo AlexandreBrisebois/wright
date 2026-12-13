@@ -74,9 +74,9 @@ class Ratchet(unittest.TestCase):
             {"metric": "pattern", "pattern": "TODO", "paths": ["src/**"], "baseline": None}))
         self.p.write("src/a.py", "# TODO one\n# TODO two\n")
         # Simulate debt that existed at install time: re-capture the size baseline.
-        size = self.p.root / ".agents/ratchets/source-file-size.json"
-        rule = json.loads(size.read_text())
-        size.write_text(json.dumps({**rule, "baseline": None}))
+        for name in ("source-file-size", "code-comments"):
+            path = self.p.root / f".agents/ratchets/{name}.json"
+            path.write_text(json.dumps({**json.loads(path.read_text()), "baseline": None}))
         res = self.p.script(RATCHET, "--init")
         self.assertEqual(res.returncode, 0, res.stderr)
 

@@ -5,7 +5,8 @@
     python3 install.py /path/to/project --detect           which packs fit this project
     python3 install.py /path/to/project --add-pack NAME     add a pack to an installed harness
     python3 install.py /path/to/project --update-packs      update installed packs (local edits are kept)
-    python3 install.py /path/to/project --update-core       update scripts/harness and .agents/hooks (local edits are kept)
+    python3 install.py /path/to/project --update-core       update harness scripts and hooks, add new ratchets and skills
+                                                            (local edits are kept)
     python3 install.py /path/to/project --update            --update-core and --update-packs
     python3 install.py /path/to/project --remove-pack NAME
     python3 install.py /path/to/project --verify            smoke-test the installed harness
@@ -40,6 +41,28 @@ LINKS = {".claude/skills": "../.agents/skills"}
 # Wright's code, as opposed to project content: --update-core may replace these, and only these.
 CORE_PATHS = ("scripts/harness/", ".agents/hooks/")
 CORE_LOCK = ".agents/wright.lock.json"
+# Files added since the first release. --update-core delivers each one once (deleting it
+# sticks), after the script it needs, if any, is current.
+ADDED = {
+    ".agents/ratchets/code-comments.json": "scripts/harness/ratchet.py",
+    ".agents/ratchets/skipped-tests.json": None,
+    ".agents/skills/tech-debt/SKILL.md": None,
+}
+# Core files as released before installs recorded hashes: untouched copies are safe to replace.
+PRIOR_CORE = {
+    "scripts/harness/mutate.py": (
+        "0f77282c1b8e5bdd8458ea57716694c57948462666058228bdfcbf10433433dd",
+        "4ddff860e743616f7d634faef6ad6f6e2c2ec3a04545899207bee5f1d676637b",
+    ),
+    "scripts/harness/ratchet.py": (
+        "554f7224691db6214601db2a64583c4cbf87de4ccf62ca40e858ae79571e1b00",
+        "8bcecb3413775b79be006739fce42e009a6e7c88d3dac54cd0e8c267a80fc904",
+    ),
+    "scripts/harness/verify.py": (
+        "a62b118131b1f801cf3cb34786c212455017a1e4ad0448e5efb444279423a79a",
+    ),
+}
+APP_BASELINE = ".agents/features/app.json"
 # The lint rules the harness is kept clean against (pyproject.toml selects the same set).
 RUFF_RULES = "E4,E7,E9,F,B"
 # {src} is Wright's copy of the skipped file.
@@ -80,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pack", action="append", default=[], help="install a pack with the harness ('auto' = detected)")
     ap.add_argument("--add-pack", action="append", default=[])
     ap.add_argument("--update-packs", action="store_true")
-    ap.add_argument("--update-core", action="store_true", help="update the harness scripts and hooks")
+    ap.add_argument("--update-core", action="store_true", help="update the harness scripts and hooks, and add new core files")
     ap.add_argument("--update", action="store_true", help="--update-core and --update-packs")
     ap.add_argument("--remove-pack")
     ap.add_argument("--detect", action="store_true")
@@ -117,10 +140,11 @@ def main(argv: list[str] | None = None) -> int:
                 print("error: install the harness first (python3 install.py <target>)", file=sys.stderr)
                 return 2
             names = expand(target, args.add_pack)
+            overlap = drop_app_baseline(target, names, args.dry_run) if names else []
             lines = (update_core(target, args.force, args.dry_run) if args.update_core else []) + \
                 (packlib.install(target, names, args.dry_run) if names else []) + \
                 (packlib.update(target, args.force, args.dry_run) if args.update_packs else []) + \
-                (packlib.remove(target, args.remove_pack) if args.remove_pack else [])
+                (packlib.remove(target, args.remove_pack) if args.remove_pack else []) + overlap
             print("\n".join(lines), flush=True)
             if not args.dry_run:
                 refresh(target)
@@ -130,6 +154,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     name = args.name or target.name
     written, skipped = [], []
+    try:
+        names = expand(target, args.pack)
+        covered = baseline_packs(target, names)
+    except packlib.PackError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     sources = {src.relative_to(TEMPLATE) for src in TEMPLATE.rglob("*")} | {Path(link) for link in LINKS}
     for rel in sorted(sources):
@@ -139,6 +169,12 @@ def main(argv: list[str] | None = None) -> int:
         if any(p.is_symlink() for p in list(src.parents)[: len(rel.parts) - 1]):
             continue  # files reached through a symlinked folder (.claude/skills/*)
         dst = target / rel
+        if covered and rel.as_posix() == APP_BASELINE:
+            continue
+        needs = ADDED.get(rel.as_posix())
+        if needs and not args.force and (target / needs).is_file() and digest(target / needs) != digest(TEMPLATE / needs):
+            print(f"  not written {rel.as_posix()}: it needs the current {needs}; run with --update first")
+            continue
         if dst.exists() or dst.is_symlink():
             if not args.force:
                 skipped.append(rel.as_posix())
@@ -160,18 +196,23 @@ def main(argv: list[str] | None = None) -> int:
             shutil.copymode(src, dst)
 
     if not args.dry_run:
-        record_core(target, [rel for rel in written if rel.startswith(CORE_PATHS)])
+        record_core(target, [rel for rel in written if rel.startswith(CORE_PATHS) or rel in ADDED])
     print(f"{'would write' if args.dry_run else 'wrote'} {len(written)} files into {target}")
     for rel in skipped:
         print(f"  skipped {rel}: {MERGE_HINTS.get(rel, 'already exists').format(src=TEMPLATE / rel)}")
     if skipped:
         print(f"  to compare a skipped file with Wright's copy: diff <file> {TEMPLATE}/<file>")
     sys.stdout.flush()
+    if covered:
+        print(f"  not written {APP_BASELINE}: the {', '.join(covered)} pack supplies the baseline checks"
+              " (add a manifest for any other language)")
+        if not args.dry_run:
+            print("\n".join(drop_app_baseline(target, names, False)), end="")
+    sys.stdout.flush()
     if args.dry_run:
         return 0
 
     try:
-        names = expand(target, args.pack)
         if names:
             print("\n".join(packlib.install(target, names)), flush=True)
             subprocess.run([sys.executable, str(target / "scripts/harness/check.py"), "--root", str(target),
@@ -205,6 +246,27 @@ def expand(target: Path, names: list[str]) -> list[str]:
     return out
 
 
+def baseline_packs(target: Path, names: list[str]) -> list[str]:
+    """Installed or requested packs that bring their own lint and test checks."""
+    wanted = [*packlib.resolve(names), *packlib.read_lock(target)["packs"]]
+    meta = packlib.available()
+    return sorted({n for n in wanted if meta.get(n, {}).get("baseline")})
+
+
+def drop_app_baseline(target: Path, names: list[str], dry_run: bool) -> list[str]:
+    """A language pack and app.json would run the same checks twice: remove app.json if
+    nobody filled it in, otherwise say so."""
+    app, covered = target / APP_BASELINE, baseline_packs(target, names)
+    if not covered or not app.is_file():
+        return []
+    if digest(app) == digest(TEMPLATE / APP_BASELINE):
+        if not dry_run:
+            app.unlink()
+        return [f"  removed {APP_BASELINE} (unfilled; the {', '.join(covered)} pack supplies these checks)"]
+    return [f"  note: {APP_BASELINE} and the {', '.join(covered)} pack may run lint and tests twice;"
+            f" compare them and keep one (verify.py --plan shows the commands)"]
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -232,14 +294,16 @@ def core_files() -> list[str]:
 
 
 def update_core(target: Path, force: bool = False, dry_run: bool = False) -> list[str]:
-    """Bring scripts/harness and .agents/hooks to this Wright's version. A file the project
-    edited, or one with no record of what was installed, is kept unless --force."""
+    """Bring scripts/harness and .agents/hooks to this Wright's version, and add the files in
+    ADDED. A file the project edited, or one that matches no known release, is kept unless --force."""
     recorded, report = read_core_lock(target), []
     files, current = {}, set(core_files())
     for rel in sorted(current):
         src, dst = TEMPLATE / rel, target / rel
         new = digest(src)
         old = recorded.get(rel)
+        if old is None and dst.exists() and digest(dst) in PRIOR_CORE.get(rel, ()):
+            old = digest(dst)
         if dst.exists() and digest(dst) == new:
             files[rel] = new
             continue
@@ -255,9 +319,22 @@ def update_core(target: Path, force: bool = False, dry_run: bool = False) -> lis
             shutil.copyfile(src, dst)
             shutil.copymode(src, dst)
         files[rel] = new
+    for rel, needs in ADDED.items():
+        src, dst = TEMPLATE / rel, target / rel
+        if rel in recorded:
+            files[rel] = recorded[rel]
+        elif not dst.exists():
+            if needs and files.get(needs) != digest(TEMPLATE / needs):
+                report.append(f"  held back {rel} (needs the current {needs})")
+                continue
+            report.append(f"  added {rel}")
+            files[rel] = digest(src)
+            if not dry_run:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
     for rel, old in recorded.items():
         dst = target / rel
-        if rel in current or not dst.exists():
+        if rel in current or rel in ADDED or not dst.exists():
             continue
         if digest(dst) == old:
             report.append(f"  removed {rel} (dropped from Wright)")

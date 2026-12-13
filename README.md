@@ -34,11 +34,18 @@ wright /path/to/project --update             # --update-core and --update-packs
 ```
 
 `--update-core` covers `scripts/harness/` and `.agents/hooks/`, the harness's own
-code, and nothing else: `AGENTS.md`, skills, features and ratchets are yours. A
-file you edited is kept and listed with a `diff` command; `--force` replaces it.
+code. It also adds ratchets and skills that are new since you installed, once
+each: delete one and it stays deleted. It never changes your `AGENTS.md`, rules,
+skills, features or existing ratchets. A file you edited is kept and listed with a
+`diff` command; `--force` replaces it.
 `.agents/wright.lock.json` records what was installed so edits can be told apart.
 Commit it. A project installed before it existed has no record: files that differ
-are kept until you review them and use `--force`.
+are kept until you review them and use `--force`. Untouched scripts from an earlier
+release are recognised and updated.
+
+An upgrade does not rewrite your working rules. To state the newer rules in prose
+as well, compare your `.agents/core/working-rules.md` with
+[Wright's](template/.agents/core/working-rules.md) and copy over what you want.
 
 `--verify` exits 0 when all three pass, 1 on a failure and 77 when ruff or pyright
 is not in the project's `.venv/bin` or on `PATH` (reported as `blocked`).
@@ -66,6 +73,11 @@ step has an exit code, and the agent needs no path to Wright.
 
 Never use `--force` here (it overwrites the files the user filled in), and leave
 committing to the user.
+
+With a language pack (`python`, `typescript`, `dotnet`), the pack supplies the
+baseline checks, so `.agents/features/app.json` is not written. The Python checks
+follow the project: mypy instead of pyright if that is what it configures, and no
+format check on existing code that was never formatted with ruff.
 
 The installer never overwrites existing files (`--force` to override; `--dry-run`
 to preview). It creates the `.claude/skills` symlink and **freezes existing debt as
@@ -140,12 +152,13 @@ CLAUDE.md, GEMINI.md            @imports of AGENTS.md + host adapter (no policy)
                                 architecture (domain, boundaries, types, idempotency), swarm shape
   core/mission.md, ontology.md  project templates
   skills/                       review-defects, review-quality, review-spec, review-modularity,
-                                parallel-work, harness-retro, dependency-upgrade
+                                parallel-work, harness-retro, dependency-upgrade, tech-debt
                                 (+ pack skills: designer, typescript, react, dotnet, ...)
   features/*.json               one manifest per feature: paths, tests, spec, entry points, checks
   mutation.json, mutation.d/     mutation tools per language (Python built in; packs add fragments)
   ratchets/*.json               debt that may shrink, never grow: file size, untested risk,
-                                type suppressions (+ pack ratchets; one rule per file)
+                                type suppressions, code comments, skipped tests
+                                (+ pack ratchets; one rule per file)
   swarm.json                    audit thresholds and excludes for your stack
   protected-paths, .d/          ask/deny rules for agent edits (packs add fragments)
   packs.lock.json               installed packs, their versions and the files each one owns
@@ -153,11 +166,12 @@ CLAUDE.md, GEMINI.md            @imports of AGENTS.md + host adapter (no policy)
 scripts/harness/
   check.py                      harness integrity (links, anchors, skills, budget, config, holes)
   verify.py                     --plan / --run / --status: path-selected checks, honest results,
-                                each record tied to the exact revision it ran on
+                                each record tied to the exact revision it ran on and
+                                keeping the end of any failed output
   wave.py                       plan / start / status / integrate / finish a swarm wave (resumable)
   swarm_audit.py                swarm friction ranking + GO/NO-GO placement for a fan-out
   crap.py                       --gate: edited branch-heavy modules must have a direct test
-  ratchet.py                    check / --init / --tighten (loc, pattern, crap metrics)
+  ratchet.py                    check / --init / --tighten (loc, pattern, comments, crap metrics)
   lease.py                      claim / renew / release / who, by path or --feature
   feature_map.py                generate/check docs/generated/feature-map.md; --owner, --unclaimed
   mutate.py                     mutation testing on changed files (hollow + flip mutants)
@@ -168,7 +182,7 @@ docs/generated/feature-map.md   journey → feature → spec → entry points �
 .github/workflows/harness.yml   runs the checks on every PR
 ```
 
-The always-loaded cost is 184 lines (the budget is 200): the north star, the protocol,
+The always-loaded cost is 197 lines (the budget is 200): the north star, the protocol,
 the working rules and one host adapter. Everything else loads on demand.
 
 ## How a swarm runs
@@ -218,7 +232,7 @@ stack*, and they travel from project to project:
 | `dotnet` | analyzers as errors, per-domain DI and EF config, cancellation and lifetimes, TimeProvider, tests on the real composition |
 | `python` | ruff + strict types, parse once, explicit errors, safe asyncio, injected clocks, pytest |
 | `postgres` | expand/migrate/contract, lock-aware DDL, constraints as the last defense, idempotent writes, real-Postgres tests |
-| `writing` | editor, researcher and challenger for READMEs, ADRs, release notes and posts |
+| `writing` | one skill for READMEs, ADRs, release notes and posts: draft, check claims, reader review, premortem, AI-tells |
 
 Each pack is more than prose: a skill, recommended tool settings to merge, a
 shared feature manifest with real check commands (run through `tool.py`, so a

@@ -1,0 +1,29 @@
+{
+  "description": "No new skipped or focused tests: a test that does not run proves nothing, and the run still looks green. Give the test what it needs, or delete it and say which behavior is no longer covered. Existing skips are frozen in the baseline.",
+  "metric": "pattern",
+  "pattern": "\\b(?:test|it|describe)(?:\\.\\w+)*\\.(?:skip|skipIf|runIf|fixme|todo|only)\\b|(?<![.\\w])(?:xit|xdescribe)\\s*\\(|\\bpytest\\.(?:mark\\.)?(?:skip|skipif|xfail|importorskip)\\b|@(?:unittest\\.)?(?:skip|skipIf|skipUnless|expectedFailure)\\b|\\bskipTest\\(|\\bSkipTest\\b|\\b(?:Fact|Theory)\\s*\\([^)]*\\bSkip\\s*=|\\bAssert\\.Skip|\\bt\\.Skip(?:f|Now)?\\(|#\\[ignore\\b|@Disabled\\b|@Ignore\\b",
+  "paths": [
+    "**/test_*.py",
+    "**/conftest.py",
+    "**/*_test.*",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/tests/**",
+    "**/__tests__/**",
+    "**/e2e/**",
+    "**/*Tests.cs",
+    "**/*Test.java",
+    "**/*Test.kt",
+    "**/*.rs"
+  ],
+  "exclude": [
+    "scripts/harness/**",
+    ".agents/**",
+    "**/vendor/**",
+    "**/node_modules/**",
+    "**/fixtures/**",
+    "**/snapshots/**",
+    "**/*.md"
+  ],
+  "baseline": null
+}

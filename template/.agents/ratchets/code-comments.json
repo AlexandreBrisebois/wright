@@ -1,0 +1,35 @@
+{
+  "description": "No code comments unless a person asked for one. Every agent pays to read them and they drift from the code; carry intent in names, types and tests. Delete the comment, including when you move code that has one. Existing comments are frozen in the baseline.",
+  "metric": "comments",
+  "paths": [
+    "**/*.py",
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.js",
+    "**/*.jsx",
+    "**/*.mjs",
+    "**/*.cjs",
+    "**/*.vue",
+    "**/*.svelte",
+    "**/*.cs",
+    "**/*.java",
+    "**/*.kt",
+    "**/*.go",
+    "**/*.rs",
+    "**/*.swift"
+  ],
+  "exclude": [
+    "scripts/harness/**",
+    "scripts/design/**",
+    ".agents/**",
+    "**/vendor/**",
+    "**/generated/**",
+    "**/node_modules/**",
+    "**/migrations/**",
+    "**/Migrations/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/*.d.ts"
+  ],
+  "baseline": null
+}

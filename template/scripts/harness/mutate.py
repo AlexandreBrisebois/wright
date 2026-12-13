@@ -177,6 +177,9 @@ def pick(all_sites: list[tuple[str, int, str]], cap: int) -> list[int]:
 
 def run_tests(root: Path, command: str, tests: list[str], timeout: float, env: dict) -> tuple[int | None, float]:
     cmd = command.replace("{tests}", " ".join(shlex.quote(t) for t in tests))
+    venv = root / ".venv/bin/python"
+    if cmd.startswith(("python3 ", "python ")) and venv.exists():
+        cmd = f"{shlex.quote(str(venv))} {cmd.split(' ', 1)[1]}"
     start = time.monotonic()
     try:
         proc = subprocess.run(cmd, shell=True, cwd=root, env=env, timeout=timeout,

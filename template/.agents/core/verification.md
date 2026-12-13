@@ -72,6 +72,8 @@ Each hard rule names its mechanical enforcer. A rule without one is a candidate 
 | Edited branch-heavy modules get a direct test          | `scripts/harness/crap.py --gate` (via `verify.py`) + `crap-risk` ratchet |
 | Tests can fail: no tautological, hollow or fake tests  | `scripts/harness/mutate.py` (via `verify.py`; hollow mutant) + `review-quality` for what mutants miss |
 | Don't silence the compiler, type checker or linter     | `type-suppressions` ratchet                                   |
+| No unrequested code comments                           | `code-comments` ratchet                                       |
+| No new skipped or focused tests                        | `skipped-tests` ratchet                                       |
 | Features own disjoint paths; every spec has a feature   | `scripts/harness/feature_map.py --check` (via `verify.py`)   |
 | Worktrees are removed only when merged, clean, unleased | `scripts/harness/worktree.py --clean`                        |
 | Parallel writers stay in their own files               | `.agents/hooks/guard.py` (leases, in any worktree) + `lease.py check` at integration (all hosts) |

@@ -40,7 +40,7 @@ class Project:
                 text = f.read_text(encoding="utf-8")
                 if HOLE.search(text):
                     f.write_text(HOLE.sub("filled", text), encoding="utf-8")
-        (self.root / ".agents/features/app.json").unlink()
+        (self.root / ".agents/features/app.json").unlink(missing_ok=True)
         run(sys.executable, "scripts/harness/feature_map.py", cwd=self.root)
         self.commit("install wright")
 
