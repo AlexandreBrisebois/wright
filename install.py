@@ -152,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
             overlap = drop_app_baseline(target, names, args.dry_run) if names else []
             before = set(packlib.read_lock(target)["packs"])
             lines = (update_core(target, args.force, args.dry_run) if args.update_core else []) + \
-                (packlib.install(target, names, args.dry_run) if names else []) + \
+                (packlib.install(target, names, args.dry_run, args.name) if names else []) + \
                 (packlib.update(target, args.force, args.dry_run) if args.update_packs else []) + \
                 (packlib.remove(target, args.remove_pack) if args.remove_pack else []) + overlap
             print("\n".join(lines), flush=True)
@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         before = set(packlib.read_lock(target)["packs"])
         if names:
-            print("\n".join(packlib.install(target, names)), flush=True)
+            print("\n".join(packlib.install(target, names, project=name)), flush=True)
             subprocess.run([sys.executable, str(target / "scripts/harness/check.py"), "--root", str(target),
                             "--write-index", "--only", "skills"], capture_output=True)
             subprocess.run([sys.executable, str(target / "scripts/harness/feature_map.py"), "--root", str(target)],

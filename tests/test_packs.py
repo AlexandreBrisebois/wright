@@ -106,6 +106,19 @@ class Fragments(unittest.TestCase):
             p.close()
 
 
+class ProjectName(unittest.TestCase):
+    def test_pack_starter_files_name_the_project_however_the_pack_arrives(self):
+        for first, later in ((["--pack", "design"], None), ([], ["--add-pack", "design"])):
+            with self.subTest(later=later), tempfile.TemporaryDirectory() as tmp:
+                run("git", "init", "-q", cwd=Path(tmp))
+                for flags in (first, later):
+                    if flags is not None:
+                        res = run(sys.executable, str(WRIGHT / "install.py"), tmp, "--name", "Orders", *flags, cwd=WRIGHT)
+                        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+                text = (Path(tmp) / "docs/design/north-star.md").read_text()
+                self.assertIn("finishes using Orders", text)
+
+
 class Detect(unittest.TestCase):
     def test_detects_stacks_from_files_and_dependencies(self):
         with tempfile.TemporaryDirectory() as tmp:

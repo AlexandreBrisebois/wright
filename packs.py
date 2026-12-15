@@ -127,7 +127,15 @@ def copy(src: Path, dst: Path) -> None:
     shutil.copymode(src, dst)
 
 
-def install(target: Path, names: list[str], dry_run: bool = False) -> list[str]:
+def name_project(path: Path, name: str) -> None:
+    """Fill the project's name into a starter file. Owned files stay byte-identical to the pack."""
+    marker = b"{{PROJECT_NAME}}"
+    data = path.read_bytes()
+    if marker in data:
+        path.write_bytes(data.replace(marker, name.encode("utf-8")))
+
+
+def install(target: Path, names: list[str], dry_run: bool = False, project: str | None = None) -> list[str]:
     """Install packs (and what they require). Never overwrites a file the pack doesn't own."""
     lock, report = read_lock(target), []
     owners = {rel: n for n, info in lock["packs"].items() for rel in [*info.get("owned", {}), *info.get("seed", [])]}
@@ -145,6 +153,8 @@ def install(target: Path, names: list[str], dry_run: bool = False) -> list[str]:
                 continue
             if not dry_run:
                 copy(src, dst)
+                if mode == "seed":
+                    name_project(dst, project or target.name)
             if mode == "owned":
                 entry["owned"][rel] = digest(src)
             else:
@@ -209,6 +219,7 @@ def update(target: Path, force: bool = False, dry_run: bool = False) -> list[str
                 if rel not in kept_seed and not dst.exists():
                     if not dry_run:
                         copy(src, dst)
+                        name_project(dst, target.name)
                     kept_seed.append(rel)
                     report.append(f"  {name}: added {rel}")
                 continue
