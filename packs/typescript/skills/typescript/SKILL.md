@@ -85,9 +85,16 @@ Read the installed version first (`typescript` in the lockfile) and the project'
 - End-to-end tests (Playwright) never sleep: no `waitForTimeout`. Wait for an
   observable state (`expect(locator).toBeVisible()`, a network response, a
   stable box). The `playwright-wait-for-timeout` ratchet freezes existing sleeps.
-- Mutation testing uses Stryker through `.agents/mutation.d/typescript.json`;
-  install `@stryker-mutation/core` (and the runner plugin for your test runner)
-  to turn it on. Until then the check reports `blocked`, not `passed`.
+- **Mutation:** `python3 scripts/harness/tsmutate.py <file.ts>` runs Stryker on
+  the lines you changed (`--all` for the whole file). Kill each survivor with an
+  assertion, or delete the code. To turn it on, install `@stryker-mutator/core`
+  and your test runner's plugin (check the scope: `mutator`), and add a
+  `stryker.config.json`; ask before adding dependencies.
+- **`node --test`:** use `@stryker-mutator/tap-runner` with `nodeArgs`
+  `["--test-reporter=tap", "-r", "{{hookFile}}", "{{testFile}}"]`. Run the suite
+  with `--test-reporter=dot` to keep passing output short, and start test Vite
+  servers with `hmr:false` so parallel files don't collide on one port.
+- `.svelte` and `.vue` files are not mutated.
 
 ## Review checklist
 

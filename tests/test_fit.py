@@ -129,7 +129,7 @@ class Probe(Repo):
 class Mutation(Repo):
     def test_an_uninstalled_pack_tool_is_turned_off_but_an_edited_one_stays(self):
         self.write(".agents/mutation.d/typescript.json", (packlib.PACKS / "typescript/mutation.json").read_text())
-        self.write("scripts/harness/tool.py", "raise SystemExit(127)\n")
+        self.write("scripts/harness/tsmutate.py", "raise SystemExit(127)\n")
         self.assertIn("is off", "".join(fit.prune_mutation(self.root, "typescript")))
         self.assertFalse((self.root / ".agents/mutation.d/typescript.json").exists())
         self.write(".agents/mutation.d/typescript.json", '{"tools": []}')

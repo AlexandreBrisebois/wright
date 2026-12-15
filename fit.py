@@ -22,6 +22,16 @@ LANGUAGE_PACKS = {".py": "python", ".ts": "typescript", ".tsx": "typescript", ".
 OTHER_SOURCE = {".rs", ".java", ".kt", ".swift", ".rb", ".php", ".js", ".jsx", ".c", ".cpp"}
 HARNESS_DIRS = (".agents/", "scripts/harness/", "scripts/design/")
 TOOL = "python3 scripts/harness/tool.py"
+GO_COVERAGE_FLOOR = 70
+PYTEST = "python3 -m pytest -x -q {tests}"
+UNITTEST = "python3 -B -m unittest {tests}"
+OPENSPEC = {
+    "kind": "shared",
+    "title": "Specifications",
+    "summary": "Strict validation of canonical specs and active changes.",
+    "paths": ["openspec/**"],
+    "checks": {"openspec": {"run": f"{TOOL} openspec validate --all --strict --no-interactive", "timeout": 300}},
+}
 
 
 def source_files(target: Path) -> list[str]:
@@ -156,6 +166,11 @@ def probe(target: Path, pack: str, manifest: dict) -> list[str]:
     for name, spec in list(manifest["checks"].items()):
         print(f"  trying {name}: {spec['run']}", flush=True)
         code = attempt(target, spec["run"], manifest["paths"], spec.get("timeout", PROBE_TIMEOUT))
+        if name.startswith("go-race") and code not in (0, 78):
+            del manifest["checks"][name]
+            report.append(f"  {name}: left out, it does not pass here (it needs cgo and more time than plain tests)."
+                          f" To adopt it, fix that and add: {spec['run']}")
+            continue
         if code in (0, 78):
             report.append(f"  {name}: passes" if code == 0 else f"  {name}: kept, nothing to try it on yet")
             continue
@@ -186,10 +201,15 @@ def prune_mutation(target: Path, name: str) -> list[str]:
     if not fragment.is_file() or not source.is_file() or load(fragment) != load(source):
         return []
     for tool in load(fragment).get("tools", []):
-        words = tool["run"].split("{")[0].split()
-        end = next(i for i, w in enumerate(words) if w.endswith("stryker")) + 1
+        command = tool.get("probe")
+        if not command:
+            words = tool["run"].split("{")[0].split()
+            end = next((i for i, w in enumerate(words) if w.endswith("stryker")), None)
+            if end is None:
+                continue
+            command = " ".join(words[:end + 1]) + " --version"
         try:
-            code = subprocess.run(" ".join(words[:end]) + " --version", shell=True, cwd=target, timeout=60,
+            code = subprocess.run(command, shell=True, cwd=target, timeout=60,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
         except subprocess.TimeoutExpired:
             return []
@@ -208,12 +228,52 @@ def fit(target: Path, seeded: dict[str, str], run_checks: bool) -> list[str]:
         manifest = load(path)
         if name in DERIVE:
             DERIVE[name](target, manifest, files)
+        if name == "go":
+            count_go_coverage(target)
+            if not run_checks:
+                manifest["checks"] = {k: v for k, v in manifest["checks"].items() if not k.startswith("go-race")}
         save(path, manifest)
         if run_checks:
             print(f"checking the {name} commands against this project", flush=True)
             report += probe(target, name, manifest)
             save(path, manifest)
     return report
+
+
+def count_go_coverage(target: Path) -> None:
+    """Go tests are named for behavior: let the CRAP gate count measured coverage too."""
+    path = target / ".agents/swarm.json"
+    if path.is_file():
+        data = load(path)
+        data.setdefault("thresholds", {}).setdefault("go_coverage", GO_COVERAGE_FLOOR)
+        save(path, data)
+
+
+def has_pytest(target: Path) -> bool:
+    """pytest is declared, configured or importable by the project's Python."""
+    files = packlib.project_files(target)
+    if "pytest" in packlib.dependencies(target, files):
+        return True
+    if any(f.rsplit("/", 1)[-1] in ("conftest.py", "pytest.ini") for f in files):
+        return True
+    venv = target / ".venv/bin/python"
+    python = shlex.quote(str(venv)) if venv.exists() else "python3"
+    return attempt(target, f'{python} -c "import pytest"', [], 60) == 0
+
+
+def fit_python_runner(target: Path) -> None:
+    """The built-in mutator ships with pytest; without it, run the standard library's runner."""
+    path = target / ".agents/mutation.json"
+    if path.is_file() and load(path).get("python", {}).get("test") == PYTEST and not has_pytest(target):
+        path.write_text(path.read_text(encoding="utf-8").replace(PYTEST, UNITTEST), encoding="utf-8")
+
+
+def fit_openspec(target: Path) -> None:
+    """Validate specifications with every change to them, in projects that use OpenSpec."""
+    path = target / FEATURES / "openspec.json"
+    if (target / "openspec").is_dir() and not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        save(path, OPENSPEC)
 
 
 def setup_command(target: Path, files: list[str]) -> str | None:

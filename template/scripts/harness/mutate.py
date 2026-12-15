@@ -35,6 +35,7 @@ import argparse
 import ast
 import copy
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -51,6 +52,7 @@ CONFIG = ".agents/mutation.json"
 DEFAULTS: dict[str, Any] = {"python": {"test": "python3 -m pytest -x -q {tests}", "max_mutants": 40, "timeout_factor": 4},
             "tools": [], "exclude": [], "fail_on_survivors": True}
 BLOCKED, NOTHING = 77, 78
+HUNK_RE = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
 
 FLIP_CMP = {ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Lt: ast.GtE, ast.GtE: ast.Lt, ast.Gt: ast.LtE,
             ast.LtE: ast.Gt, ast.In: ast.NotIn, ast.NotIn: ast.In, ast.Is: ast.IsNot, ast.IsNot: ast.Is}
@@ -189,6 +191,15 @@ def run_tests(root: Path, command: str, tests: list[str], timeout: float, env: d
         return None, timeout
 
 
+def missing_runner(root: Path, command: str, env: dict) -> str | None:
+    """The `-m` module of the test command, if this Python cannot import it."""
+    found = re.search(r"\s-m\s+([A-Za-z_][\w.]*)", command)
+    if not found:
+        return None
+    probe = f"python3 -c \"import {found[1]}\""
+    return found[1] if run_tests(root, probe, [], 60, env)[0] != 0 else None
+
+
 def builtin_python(root: Path, cfg: dict, path: str, tests: list[str]) -> tuple[int, list[str]]:
     """Returns (exit code, report lines) for one file."""
     target = root / path
@@ -201,6 +212,10 @@ def builtin_python(root: Path, cfg: dict, path: str, tests: list[str]) -> tuple[
     with tempfile.TemporaryDirectory() as cache:
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPYCACHEPREFIX": cache}
         code, took = run_tests(root, py["test"], tests, 600, env)
+        runner = missing_runner(root, py["test"], env) if code != 0 else None
+        if runner:
+            return BLOCKED, [f"{path}: blocked: the test runner {runner} is not installed. Install it, or change "
+                             f"python.test in {CONFIG}."]
         if code != 0:
             return BLOCKED, [f"{path}: blocked: its direct tests fail (or time out) before mutation: {', '.join(tests)}. "
                              "Make them pass first."]
@@ -226,6 +241,18 @@ def builtin_python(root: Path, cfg: dict, path: str, tests: list[str]) -> tuple[
                 "no test notices this change: add an assertion it breaks, or delete the code if nothing needs it.")
         lines.append(f"  survived  {path}:{line}  {desc}  -> {hint}")
     return (1 if survivors and cfg["fail_on_survivors"] else 0), lines
+
+
+def changed_lines(root: Path, path: str, base: str) -> set[int] | None:
+    """Lines added or edited since base; None means the whole file is new."""
+    if subprocess.run(["git", "cat-file", "-e", f"{base}:{path}"], cwd=root, capture_output=True).returncode != 0:
+        return None
+    diff = subprocess.run(["git", "diff", "--no-color", "--unified=0", base, "--", path], cwd=root,
+                          capture_output=True, text=True, check=True)
+    lines: set[int] = set()
+    for start, count in HUNK_RE.findall(diff.stdout):
+        lines.update(range(int(start), int(start) + int(count or 1)))
+    return lines
 
 
 # ---------- driver ----------
@@ -272,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
                .replace("{paths}", " ".join(shlex.quote(f) for f in files)))
         print(f"$ {cmd}", flush=True)
         code = subprocess.run(cmd, shell=True, cwd=root).returncode
-        codes.append(code if code in (0, BLOCKED, 127) else 1)
+        codes.append(code if code in (0, BLOCKED, NOTHING, 127) else 1)
 
     if builtin:
         index = crap.build_index(root, swarm, repo_files(root))

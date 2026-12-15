@@ -25,3 +25,7 @@ exclude = ["template/.claude/skills"]
 # Same set as RUFF_RULES in install.py.
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "B"]
+
+# Pack scripts import the harness modules they are installed beside.
+[tool.pyright]
+extraPaths = ["template/scripts/harness"]

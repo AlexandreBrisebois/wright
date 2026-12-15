@@ -1,6 +1,6 @@
 {
   "name": "typescript",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "summary": "TypeScript that the compiler can defend: strict config, types at the boundary, exhaustive unions, honest async, focused tests.",
   "baseline": true,
   "requires": [],

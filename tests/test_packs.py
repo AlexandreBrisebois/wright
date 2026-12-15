@@ -95,7 +95,7 @@ class Fragments(unittest.TestCase):
             p.write("src/a.ts", "export const a = 1 > 0\n")
             res = p.script("scripts/harness/mutate.py", "src/a.ts")
             self.assertEqual(res.returncode, 77, "stryker isn't installed: blocked, not failed")
-            self.assertIn("stryker is not installed", res.stderr)
+            self.assertIn("Stryker is not installed", res.stdout)
             event = json.dumps({"tool_name": "Edit", "cwd": str(p.root),
                                 "tool_input": {"file_path": str(p.root / "docs/design/tokens.json")}})
             out = p.script(".agents/hooks/guard.py", stdin=event, env={"CLAUDE_PROJECT_DIR": str(p.root)}).stdout

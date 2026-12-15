@@ -1,1 +1,5 @@
-{"tools": [{"paths": ["**/*.ts", "**/*.tsx"], "run": "python3 scripts/harness/tool.py stryker run --incremental --mutate {paths_csv}"}]}
+{
+  "tools": [{"paths": ["**/*.ts", "**/*.tsx"], "run": "python3 scripts/harness/tsmutate.py {paths}",
+             "probe": "python3 scripts/harness/tsmutate.py --probe"}],
+  "exclude": ["**/*.d.ts", "**/locales/**/*.ts", "**/main.ts", "**/main.tsx"]
+}

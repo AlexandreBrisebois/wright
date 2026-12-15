@@ -247,6 +247,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     fit_new(target, before, args.probe)
+    fitting.fit_openspec(target)
+    if args.probe and ".agents/mutation.json" in written:
+        fitting.fit_python_runner(target)
     subprocess.run([sys.executable, str(target / "scripts/harness/feature_map.py"), "--root", str(target)],
                    capture_output=True)
     if "AGENTS.md" in written:

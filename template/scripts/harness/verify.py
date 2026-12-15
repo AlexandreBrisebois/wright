@@ -49,6 +49,7 @@ BLOCKED_CODES = {77, 127}
 PLACEHOLDER_RE = __import__("re").compile(r"\{\{[A-Z0-9_]+\}\}")
 NOT_APPLICABLE_CODE = 78  # the check ran and found nothing it applies to
 TAIL_LINES, TAIL_CHARS = 40, 4000
+SHOWN_COMMAND = 300  # a command naming every changed file would bury the output
 
 
 ConfigError = features.ConfigError
@@ -155,7 +156,10 @@ def run_checks(root: Path, selection: dict) -> list[dict]:
             results.append({"name": check["name"], "result": "blocked",
                             "detail": f"setup incomplete: fill {', '.join(holes)} in .agents/features/{check['_from']}"})
             continue
-        print(f"--> {check['name']}: {check['command']}", flush=True)
+        command = check["command"]
+        if len(command) > SHOWN_COMMAND:
+            command = f"{command[:200]} ... ({len(check['paths'])} paths)"
+        print(f"--> {check['name']}: {command}", flush=True)
         start = time.monotonic()
         code, why, tail = run_command(check["command"], root, check["timeout"])
         if code is None:
@@ -164,7 +168,7 @@ def run_checks(root: Path, selection: dict) -> list[dict]:
             result = ("passed" if code == 0 else "blocked" if code in BLOCKED_CODES
                       else "not-applicable" if code == NOT_APPLICABLE_CODE else "failed")
             detail = f"exit {code}"
-        entry = {"name": check["name"], "result": result, "detail": detail,
+        entry = {"name": check["name"], "result": result, "detail": detail, "command": check["command"],
                  "seconds": round(time.monotonic() - start, 1)}
         if result not in ("passed", "not-applicable") and tail:
             entry["tail"] = tail

@@ -19,8 +19,8 @@ jobs:
         run: |
           pipx install --force ruff==0.17.6
           pipx install --force pyright==1.1.414
-          ruff check template/scripts/harness template/.agents/hooks
-          pyright template/scripts/harness template/.agents/hooks
+          ruff check template/scripts/harness template/.agents/hooks packs/*/files
+          pyright template/scripts/harness template/.agents/hooks packs/*/files
       - name: Packaged wright installs a project that passes its smoke test
         run: |
           pipx install .

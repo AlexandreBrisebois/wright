@@ -1,0 +1,8 @@
+{
+  "description": "A sleep in a test is a race with the scheduler. Wait on a channel, poll a condition with a deadline, or inject a clock.",
+  "metric": "pattern",
+  "pattern": "\\btime\\.Sleep\\(",
+  "paths": ["**/*_test.go"],
+  "exclude": ["**/vendor/**"],
+  "baseline": null
+}

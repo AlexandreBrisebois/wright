@@ -1,0 +1,1 @@
+{"tools": [{"paths": ["**/*.go"], "run": "python3 scripts/harness/gomutate.py {paths}"}]}

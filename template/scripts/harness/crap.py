@@ -16,6 +16,8 @@ next to the module, so one `utils.test.ts` doesn't vouch for every utils file.
   crap.py --gate [--base REF] [PATHS...]
       fail if a changed source file is a CRAP risk: pin its behavior with a
       direct test in the same change (that also clears the risk)
+      A Go file also passes when its package tests cover at least
+      thresholds.go_coverage percent of its statements (.agents/swarm.json)
   crap.py --list
       list every CRAP-risk file in the repository
 """
@@ -25,6 +27,7 @@ import argparse
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -136,6 +139,46 @@ def assess(root: Path, cfg: dict, path: str, index: TestIndex) -> dict | None:
             "has_direct_test": tested, "crap_risk": risky and not tested}
 
 
+def go_module(root: Path, path: str) -> tuple[Path, str, str]:
+    """(folder of the nearest go.mod, path inside it, that file's package)."""
+    folder = next((f for f in (root / path).parents if f == root or (f / "go.mod").is_file()), root)
+    inside = (root / path).relative_to(folder).as_posix()
+    return folder, inside, "./" + PurePosixPath(inside).parent.as_posix()
+
+
+def go_coverage(root: Path, path: str) -> float | None:
+    """Share of a Go file's statements its package tests execute; None if unmeasured."""
+    module, inside, package = go_module(root, path)
+    with tempfile.TemporaryDirectory() as scratch:
+        profile = Path(scratch) / "cover.out"
+        try:
+            run = subprocess.run(["go", "test", "-count=1", f"-coverprofile={profile}", package],
+                                 cwd=module, capture_output=True)
+        except FileNotFoundError:
+            return None
+        if run.returncode != 0 or not profile.is_file():
+            return None
+        total = covered = 0
+        for row in profile.read_text(encoding="utf-8").splitlines()[1:]:
+            where, statements, hits = row.rsplit(" ", 2)
+            if ("/" + where.rsplit(":", 1)[0]).endswith("/" + inside):
+                total += int(statements)
+                covered += int(statements) if int(hits) else 0
+    return 100 * covered / total if total else None
+
+
+def covered_enough(root: Path, cfg: dict, path: str) -> bool:
+    """Go tests are named for behavior, so measured coverage also counts as tested."""
+    floor = cfg["thresholds"].get("go_coverage")
+    if not floor or not path.endswith(".go"):
+        return False
+    share = go_coverage(root, path)
+    if share is None:
+        return False
+    print(f"crap gate: {path}: package tests cover {share:.0f}% of statements (floor {floor}%)")
+    return share >= floor
+
+
 def crap_files(root: Path) -> dict[str, int]:
     """Every CRAP-risk file -> branch count (used by the 'crap' ratchet metric)."""
     cfg = load_config(root)
@@ -172,7 +215,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     cfg = load_config(root)
     index = build_index(root, cfg, repo_files(root))
-    failures = [r for r in (assess(root, cfg, p, index) for p in paths if (root / p).is_file()) if r and r["crap_risk"]]
+    failures = [r for r in (assess(root, cfg, p, index) for p in paths if (root / p).is_file()) if r and r["crap_risk"]
+                and not covered_enough(root, cfg, r["path"])]
     for r in failures:
         print(f"error: [crap] {r['path']}: {r['branches']} decision points ({r['density']}/100 LOC) and no "
               f"direct test. Pin its current behavior with a test named after it or importing it, in this "

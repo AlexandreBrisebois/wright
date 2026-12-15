@@ -17,3 +17,10 @@ description: Go conventions for errors, context, goroutines, interfaces and test
 - **Time:** inject a clock where behavior depends on it; no sleeps in tests.
 - **Tests:** table tests through the exported seam; assert results, not calls. Run
   `go test -race` when a change touches shared state.
+- **Slow tests:** lower slow settings (password hash cost, poll intervals) once
+  in `TestMain`, and pin the shipped values in a test. Seed large fixtures in
+  batches so they stay inside production deadlines under `-race`. Take an
+  expected date from the data under test, not from `time.Now()`.
+- **Mutation:** `python3 scripts/harness/gomutate.py <file.go>` mutates the lines
+  you changed. Kill each survivor with an assertion, or delete the code. Use
+  `--all` to audit a whole file; each surviving mutant costs one package test run.

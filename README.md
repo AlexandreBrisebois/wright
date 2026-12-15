@@ -83,7 +83,9 @@ checks, so `.agents/features/app.json` is written only for a language no pack
 covers. New checks use the project's own scripts and are tried once. A lint or
 format check that fails on today's code is loosened or left out; tests and type
 checks are always kept and reported. This runs the project's build and tests;
-`--no-probe` skips it. A mutation tool that is not installed is left off.
+`--no-probe` skips it. A mutation tool that is not installed is left off, the Go
+race check is added only when it passes, a project with `openspec/` gets a strict
+validation check, and Python mutation uses `unittest` where pytest is absent.
 
 The installer never overwrites existing files (`--force` to override; `--dry-run`
 to preview). It creates the `.claude/skills` symlink and **freezes existing debt as
@@ -231,13 +233,13 @@ stack*, and they travel from project to project:
 | Pack | What it carries |
 | --- | --- |
 | `design` | designer skill (north star, tokens with computed contrast, SVG boards, copy rules) and `review-usability`, which reviews a flow as your real users live it |
-| `typescript` | strict config, parse-once boundaries, exhaustive unions, no floating promises, no barrels |
+| `typescript` | strict config, parse-once boundaries, exhaustive unions, no floating promises, no barrels; mutation testing through Stryker |
 | `react` (needs typescript) | one owner per state, derive don't sync, effects only for the outside world, test-id interactions with role assertions |
 | `nextjs` (needs react) | client boundaries at the leaves, Server Actions as public endpoints, version-checked caching; hydration, E2E stability and mocking references |
 | `vue` (needs typescript) | script setup + typed contracts, computed over watchers, one-writer stores, Nuxt notes |
 | `dotnet` | analyzers as errors, per-domain DI and EF config, cancellation and lifetimes, TimeProvider, tests on the real composition |
 | `python` | ruff + strict types, parse once, explicit errors, safe asyncio, injected clocks, pytest |
-| `go` | errors, context and goroutine ownership; format, vet and test checks; a discarded-error ratchet |
+| `go` | errors, context and goroutine ownership; format, vet, test and race checks; discarded-error and test-sleep ratchets; mutation testing |
 | `postgres` | expand/migrate/contract, lock-aware DDL, constraints as the last defense, idempotent writes, real-Postgres tests |
 | `writing` | one skill for READMEs, ADRs, release notes and posts: draft, check claims, reader review, premortem, AI-tells |
 
@@ -263,6 +265,32 @@ project hasn't edited it, and seed files (ratchet baselines, check commands,
 design tokens) belong to the project after install. Project-specific rules go in
 a project skill that builds on the pack, never in the pack's files.
 
+### Mutation testing for Go and TypeScript
+
+Both packs mutate only the lines changed against HEAD (`--all` for a whole file),
+and a surviving mutant fails verify.
+
+- **Go** (`scripts/harness/gomutate.py`) needs no third-party tool and never
+  writes source files: mutants compile through `go test -overlay`. Only the
+  file's own package tests run, each surviving mutant costs one run of them, and
+  `++`, `+=` and non-boolean literals are not mutated.
+- **TypeScript** (`scripts/harness/tsmutate.py`) runs Stryker from the nearest
+  folder with a `stryker.config.*`. Stryker is left off until it is installed and
+  configured. `.svelte` and `.vue` files are not mutated.
+
+**This loosens one gate.** Go tests are named for behavior, so the CRAP gate also
+passes a Go file whose package tests cover `thresholds.go_coverage` percent of it
+(70, set in `.agents/swarm.json` when the `go` pack is installed). Delete the key
+to require a test named after the module or importing it.
+
+An existing install gets the runners with `--update`, which does not touch files
+you own. To adopt the rest, add `go_coverage` to `.agents/swarm.json`, the
+`go-race` check to `.agents/features/go.json`, and copy
+`packs/go/mutation.json` to `.agents/mutation.d/go.json` if it is not there.
+For TypeScript, copy `packs/typescript/mutation.json` to
+`.agents/mutation.d/typescript.json`: an update neither rewrites an older command
+nor restores a fragment that was left off.
+
 ### Design for non-designers (the `design` pack)
 
 `--pack design` adds the `designer` skill, `scripts/design/check_design.py`
@@ -281,10 +309,10 @@ Read [principles](template/.agents/core/principles.md) before you extend it, and
 
 ```bash
 python3 template/scripts/harness/check.py --template
-python3 template/scripts/design/check_design.py --root template --template
+python3 packs/design/files/scripts/design/check_design.py --root packs/design/seed --template
 python3 -m unittest discover -s tests -v
-uvx ruff@0.17.6 check template/scripts/harness template/.agents/hooks
-uvx pyright@1.1.414 template/scripts/harness template/.agents/hooks
+uvx ruff@0.17.6 check template/scripts/harness template/.agents/hooks packs/*/files
+uvx pyright@1.1.414 template/scripts/harness template/.agents/hooks packs/*/files
 ```
 
 ## License
